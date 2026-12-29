@@ -33,10 +33,10 @@ ss = st.session_state
 # =============================================================================
 # CLAUDE
 # =============================================================================
-def saved_key():
-    """The key from the app's Secrets. On the PC it can also stand in .streamlit/secrets.toml."""
+def secret(name):
+    """A value from the app's Secrets. On the PC it can also stand in .streamlit/secrets.toml."""
     try:
-        return st.secrets["ANTHROPIC_API_KEY"]
+        return st.secrets[name]
     except (FileNotFoundError, KeyError):
         return None
 
@@ -57,8 +57,14 @@ def ask_claude(key, system, messages):
 # LEFT PANEL
 # =============================================================================
 side = st.sidebar
-key  = saved_key()
-if not key:
+key  = secret("ANTHROPIC_API_KEY")
+if key:                                                                 # the saved key is paid by the owner, so visitors need the password
+    side.header("Password")
+    typed = side.text_input("Password for the chatbot", type="password", help="Ask the person who shared the app with you.")
+    if not secret("CHAT_PASSWORD") or typed != secret("CHAT_PASSWORD"):
+        key = None
+        side.warning("This password is not right." if typed else "Type the password to use the chatbot.")
+else:
     side.header("Claude")
     key = side.text_input("Claude API key", type="password", help="From platform.claude.com. It is kept only until you close the app.")
 side.header("Teagasc articles")

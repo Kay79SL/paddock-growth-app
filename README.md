@@ -7,4 +7,4 @@ Streamlit app. Start: `streamlit run paddock_growth_app.py`.
 - **Map and regions:** means per region, only where at least 5 farms are behind a value.
 
 There is no farm-level data here. The files in `data/` are made on the PC by `make_online_files.py`, which is not part of this repository.
-The chatbot needs `ANTHROPIC_API_KEY` in the Streamlit Secrets.
+The chatbot needs `ANTHROPIC_API_KEY` and `CHAT_PASSWORD` in the Streamlit Secrets. Neither is in this repository.
