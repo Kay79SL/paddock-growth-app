@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 
 import plots
-from common import MIN_PADDOCKS, keep_values, load_data, load_model
+from common import MIN_PADDOCKS, keep_values, load_data, load_study
 
 FIRST_FARM = "Demo 1"
 DRAINAGE   = ["Well drained", "Moderately drained", "Poorly drained", "Unknown"]
@@ -24,7 +24,7 @@ st.markdown("<style>.stMainBlockContainer{padding-top:2.5rem} [data-testid^=stNu
 keep_values()
 ss, side = st.session_state, st.sidebar
 df     = load_data()
-MODEL  = load_model()
+MODEL  = load_study("similar_paddocks_model.json")       # None when the private repo is not connected
 SEASON = int(df["YEAR"].max()) + 1                                     # the season to enter
 
 # =============================================================================
@@ -45,7 +45,7 @@ def check(g, year):
 
 def similar(g, sown, variety, drainage):
     """How often similar paddocks declined (small mixed-effects model on the data of notebook 08)."""
-    if len(g) < 2:
+    if len(g) < 2 or MODEL is None:
         return "-"
     level = g.mean()
     x = {"LEVEL": level, "LAST_PCT": 100 * (g.iloc[-1] / g.iloc[:-1].mean() - 1), "PREV_PCT": 100 * (g.iloc[-2] / level - 1),

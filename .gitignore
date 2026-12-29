@@ -2,6 +2,8 @@
 .streamlit/secrets.toml
 paddock_model_ready.csv
 df_*.csv
+region_by_*.csv
+similar_paddocks_model.json
 *.pdf
 *.docx
 __pycache__/

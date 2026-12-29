@@ -5,12 +5,16 @@ import pandas as pd
 import streamlit as st
 
 import plots
-from common import DATA_DIR, MIN_FARMS, SEASON_COLS, keep_values, load_table
+from common import DATA_DIR, MIN_FARMS, SEASON_COLS, keep_values, load_study
 
 st.set_page_config(page_title="Map and regions", layout="wide")
 keep_values()
-by_year  = load_table("region_by_year")
-by_age   = load_table("region_by_age")
+by_year  = load_study("region_by_year.csv")
+by_age   = load_study("region_by_age.csv")
+if by_year is None or by_age is None:
+    st.title("Map and regions")
+    st.info("The region numbers are not connected. The owner of the app has to add DATA_TOKEN in the app's Secrets, or renew it.")
+    st.stop()
 counties = pd.read_csv(DATA_DIR / "county_regions.csv").set_index("COUNTY")["REGION"].to_dict()
 years    = by_year[by_year["YEAR"] != "All years"]
 

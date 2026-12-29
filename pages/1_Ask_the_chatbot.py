@@ -7,7 +7,7 @@ import anthropic
 import streamlit as st
 
 import plots
-from common import keep_values
+from common import keep_values, secret
 from graph import as_text, find_articles, load_graph, nodes
 
 CLAUDE        = "claude-opus-5-6"
@@ -33,13 +33,6 @@ ss = st.session_state
 # =============================================================================
 # CLAUDE
 # =============================================================================
-def secret(name):
-    """A value from the app's Secrets. On the PC it can also stand in .streamlit/secrets.toml."""
-    try:
-        return st.secrets[name]
-    except (FileNotFoundError, KeyError):
-        return None
-
 def ask_claude(key, system, messages):
     client = anthropic.Anthropic(api_key=key)
     with client.beta.messages.stream(
