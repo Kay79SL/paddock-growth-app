@@ -1,0 +1,52 @@
+# =============================================================================
+# MAP AND REGIONS: the plots of the notebooks (code in plots.py), from the tables in data/
+# =============================================================================
+import matplotlib.pyplot as plt
+import pandas as pd
+import streamlit as st
+
+import plots
+from common import DATA_DIR, MIN_FARMS, SEASON_COLS, keep_values, load_table
+
+st.set_page_config(page_title="Map and regions", layout="wide")
+keep_values()
+by_year  = load_table("region_by_year")
+by_age   = load_table("region_by_age")
+counties = pd.read_csv(DATA_DIR / "county_regions.csv").set_index("COUNTY")["REGION"].to_dict()
+years    = by_year[by_year["YEAR"] != "All years"]
+
+# filters
+region = st.sidebar.selectbox("Region", ["All regions"] + sorted(set(counties.values())))
+year   = st.sidebar.selectbox("Year", ["All years"] + sorted(years["YEAR"].unique(), reverse=True))
+st.sidebar.caption(f"A value is shown only when at least {MIN_FARMS} farms are behind it. Means are rounded to 100 kg. The year changes the numbers at the top and the map.")
+chosen = by_year[by_year["YEAR"] == year]
+top    = chosen[chosen["REGION"] == region]
+enough = len(top) > 0 and top["farms"].notna().all()
+
+# numbers at the top
+st.title("Map and regions")
+st.markdown(f"**{region}, {year}**, mean kg DM/ha")
+m = st.columns(5)
+for box, name in zip(m, ["Total_DM_S"] + SEASON_COLS):
+    box.metric(name, f"{top[name].iloc[0]:,.0f}" if enough else "-")
+m[4].metric("Farms", f"{top['farms'].iloc[0]:.0f}" if enough else f"under {MIN_FARMS}")
+
+def show(title, fig, source):
+    st.subheader(title)
+    st.pyplot(fig, width="stretch")
+    plt.close(fig)
+    st.caption(source)
+
+# map and seasonal growth side by side, the other plots full width under them
+left, right = st.columns(2, gap="large")
+with left:
+    st.subheader("Mean Total_DM_S per Region")
+    st.plotly_chart(plots.region_map(chosen, counties, region), width="stretch", config={"displayModeBar": False})
+    st.caption(f"Move the mouse over a region to see its numbers. Grey: fewer than {MIN_FARMS} farms. White: no data or another region. From notebook 01, section 7.")
+with right:
+    st.subheader("Seasonal growth by year")
+    st.plotly_chart(plots.seasonal_growth_by_year(years[years["REGION"] == region]), width="stretch")
+    st.caption(f"{region}, all years. From notebook 01, section 6.")
+show("Mean grass growth per region", plots.region_by_year(years, region), f"Blank where fewer than {MIN_FARMS} farms. From notebook 07, section 3.")
+show(f"Sward age, {region}", plots.sward_age(by_age[by_age["REGION"] == region]),
+     "All years. Age 0 is the sowing year. Raw means: older swards also hold older varieties. From notebook 03, section 9.1.")

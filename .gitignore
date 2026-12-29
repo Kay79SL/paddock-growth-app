@@ -1,0 +1,7 @@
+# the key and the real data never go to GitHub
+.streamlit/secrets.toml
+paddock_model_ready.csv
+df_*.csv
+*.pdf
+*.docx
+__pycache__/

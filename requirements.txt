@@ -1,0 +1,8 @@
+streamlit>=1.60
+pandas
+numpy
+anthropic>=1.0
+networkx>=3.4
+matplotlib
+plotly
+altair

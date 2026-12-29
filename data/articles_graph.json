@@ -1,0 +1,844 @@
+{
+ "directed": false,
+ "multigraph": false,
+ "graph": {},
+ "nodes": [
+  {
+   "kind": "topic",
+   "words": [
+    "age",
+    "old",
+    "older",
+    "persist",
+    "permanent",
+    "decline",
+    "drop"
+   ],
+   "id": "Sward age"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "new",
+    "young",
+    "first",
+    "year"
+   ],
+   "id": "New swards"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "reseed",
+    "reseeding",
+    "sow",
+    "sowing",
+    "sown",
+    "replace"
+   ],
+   "id": "Reseeding"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "variety",
+    "varieties",
+    "cultivar"
+   ],
+   "id": "Variety"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "mixture",
+    "mixtures",
+    "mix"
+   ],
+   "id": "Mixtures"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "ploidy",
+    "diploid",
+    "tetraploid"
+   ],
+   "id": "Ploidy"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "ground",
+    "score",
+    "density"
+   ],
+   "id": "Ground score"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "soil",
+    "fertility",
+    "ph",
+    "phosphorus",
+    "potassium",
+    "index",
+    "lime",
+    "nitrogen",
+    "fertiliser"
+   ],
+   "id": "Soil fertility"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "drainage",
+    "drained",
+    "wet",
+    "waterlogged"
+   ],
+   "id": "Drainage"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "weather",
+    "rain",
+    "rainfall",
+    "drought",
+    "dry",
+    "temperature",
+    "climate"
+   ],
+   "id": "Weather"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "spring",
+    "summer",
+    "mid-season",
+    "autumn",
+    "seasonal",
+    "season"
+   ],
+   "id": "Seasonal growth"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "graze",
+    "grazed",
+    "grazing",
+    "grazings"
+   ],
+   "id": "Grazing"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "silage",
+    "cut",
+    "cuts"
+   ],
+   "id": "Silage"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "cost",
+    "costs",
+    "profit",
+    "money",
+    "euro",
+    "price"
+   ],
+   "id": "Cost and profit"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "measure",
+    "measured",
+    "measuring",
+    "measurement",
+    "accuracy",
+    "error",
+    "plate"
+   ],
+   "id": "Measuring grass"
+  },
+  {
+   "kind": "topic",
+   "words": [
+    "model",
+    "models",
+    "predict",
+    "forecast"
+   ],
+   "id": "Growth models"
+  },
+  {
+   "kind": "article",
+   "source": "Finneran et al., 2012",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The paper describes the Grange Feed Costing Model (GFCM) and uses it to measure the full cost of feeds grown on Irish farms. It also asks how much year-to-year changes in crop yield and input prices affect that cost.",
+    "Data and methods": "The GFCM is a spreadsheet model that uses full costing: variable costs, fixed costs and a land charge (€300/ha/yr) divided by output. It can simulate 68 feed scenarios. Eight feeds were compared: grazed grass at 90 and 200 kg N/ha (GG90, GG200), bunker and baled grass silage, maize silage, whole-crop wheat silage, home-grown barley and purchased rolled barley. Yield risk was based on 10 years (1999–2008) of control-variety yields from Department of Agriculture variety trials at seven sites. Input price risk was also modelled. Monte Carlo simulation used @RISK with 10,000 iterations. Cost was expressed per 1,000 UFV (a net energy unit).",
+    "Key findings": "Intensively grazed perennial ryegrass (GG200) was the cheapest feed, at a mean of €74 per 1,000 UFV. GG90 was 7% more expensive. Conserved feeds cost between 254% (purchased barley) and 291% (maize silage) of the cost of GG200. Even the most expensive GG200 outcome (95th percentile) was €71 per 1,000 UFV cheaper than the cheapest alternative feed. Yield variation was the biggest single source of risk for the cost of home-grown feeds. Grazed grass and maize silage were the most sensitive to yield risk. Maize silage was the riskiest feed (CV 0.195). The authors note that grazed grass is seasonal and poorly utilised when soils are waterlogged.",
+    "Limitations": "Yields came from variety trial plots, not commercial farms. Control varieties changed every 2–3 years, so some of the yield variation may reflect new varieties rather than weather. The GG90 yields were predicted from an N-response equation, not measured. Only 10 years of data were used because of data access problems. The model stops at the point of feeding and has no animal component."
+   },
+   "id": "Cost of home-produced feeds (Finneran et al., 2012)"
+  },
+  {
+   "kind": "article",
+   "source": "Hanrahan et al., 2018",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The study set out to measure which farm system and management factors are linked to costs of production, profit and pasture use on Irish dairy farms. A second aim was to put a money value on pasture use, so that it could be used as a key performance indicator for benchmarking farms.",
+    "Data and methods": "Data came from the Teagasc National Farm Survey (NFS), which is part of the EU Farm Accountancy Data Network. Only specialised dairy farms (more than 60% of gross output from dairying) were used. The period was 2008 to 2015. On average there were 257 specialised dairy farms per year, giving 2,055 farm-year surveys in total. Pasture use (kg DM/ha) was not measured directly. It was back-calculated from livestock energy demand: total herd energy requirement (UFL) minus purchased feed energy gives home-grown energy, which is then divided by energy density to give kg DM. Four multiple regression models were fitted in SAS PROC GLM, with pasture use, production costs, gross profit and net profit as the outcomes. Explanatory factors included year, region (eight NFS regions), soil type (three groups), stocking rate, grazing season length, proportion of purchased feed, milk solids, farm size, farmer age, discussion group membership and capital investment. Variables with a variance inflation factor above 10 were removed, and a stepwise forward-backward selection with a 5% threshold was used.",
+    "Key findings": "Across the eight years, each extra tonne of pasture DM used per hectare was linked to an extra €278 gross profit and €173 net profit per hectare (net profit SE = 6.34). A 10% increase in the proportion of purchased feed was linked to €97/ha lower net profit and €207 lower net profit per tonne of fat and protein. Each extra grazing day was linked to €1.85/ha more net profit. Whole-farm pasture use rose from a mean of 6,728 kg DM/ha in 2008 to 7,796 kg DM/ha in 2015. The pasture use model explained 84% of the variation (R² = 0.84). Year, region and soil type were all significant (P < 0.001). One extra cow per hectare was linked to 3,429 kg DM/ha more pasture used. Discussion group members used 355 kg DM/ha more. Other models had R² values of 0.86 (gross profit/ha), 0.72 (production cost/ha) and 0.62 (net profit/ha). The authors state that pasture use depends on grazing management, soil fertility, the grass cultivars used and reseeding.",
+    "Limitations": "Pasture use is an estimate from an energy balance, not a measured value, so errors in the energy or feed assumptions carry through. The data cover the milk quota period (2008–2015), which the authors themselves describe as a \"quota limited environment\". It is an observational regression study, so it shows associations, not causes. Region and soil type are coarse categories, and the study does not look at grass variety or weather directly."
+   },
+   "id": "Pasture use and dairy farm profitability (Hanrahan et al., 2018)"
+  },
+  {
+   "kind": "article",
+   "source": "McEvoy et al., 2011",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The study aimed to build an economic index that ranks perennial ryegrass cultivars by their total economic value to an Irish grass-based system. This became the basis of the Pasture Profit Index (PPI). It also tested whether cultivar rankings stay the same across different systems and milk prices.",
+    "Data and methods": "Economic values were calculated with the Moorepark Dairy Systems Model (MDSM), a stochastic budget model of a spring-calving dairy farm. The base scenario was 40 ha, 84 cows, fixed cow numbers, 13 t DM/ha grown per year and a milk price of 27c/L, with a land opportunity cost of €297/ha. Each trait was changed on its own while all others were held constant, and the change in profit was recorded. The traits were: spring, midseason and autumn DM yield; monthly grass quality (DM digestibility) from April to September; first- and second-cut silage yield; and persistency. Persistency was based on a standard sward life of 10 years. The values were then applied to 3 years of plot data for 20 cultivars sown at Moorepark on a free-draining soil. The design was randomised complete block, 120 plots, with a simulated grazing system (10 cuts a year) and a two-cut silage system. Seasons were defined as spring (1 Feb–10 Apr), midseason (11 Apr–6 Aug) and autumn (7 Aug onwards). Rank stability was tested with Spearman rank correlations across scenarios (fixed cows, fixed land, different DM yields and milk prices of 22, 27 and 30c/L).",
+    "Key findings": "Base economic values: €0.15/kg DM for spring yield, €0.03/kg DM for midseason yield and €0.10/kg DM for autumn yield. Silage values were €0.036/kg DM (first cut) and €0.024/kg DM (second cut). Persistency was worth −€4.961 per 1% fall per ha per year. Quality values were €0.001 to €0.010 per unit DMD per kg DM, depending on month. Across the 20 cultivars, trait merit ranged from −€72 to €86 (spring), −€9 to €14 (midseason), −€34 to €41 (autumn), −€77 to €72 (quality) and −€36 to €28 (silage). The quality range alone was €149.29/ha per year between best and worst. Mean plot yields were 1,625 kg DM/ha (spring), 6,498 kg DM/ha (midseason) and 4,047 kg DM/ha (autumn). Rank correlations between the base and alternative scenarios ranged from 0.90 to 1 (mean 0.96), so rankings were stable across system, intensity and price. Spring and autumn grass is worth more because feed demand is higher than supply at those times.",
+    "Limitations": "Cultivar data came from plots at a single site on one free-draining soil, using mechanical cutting rather than real grazing. The authors state that ground score, used for persistency, is subjective and a point-in-time measure. They call for lifetime performance data under grazing. The quality effect for beef and sheep could not be measured because of limited data. Economic values depend on model assumptions and price levels from around 2008."
+   },
+   "id": "Economic ranking index for ryegrass cultivars (McEvoy et al., 2011)"
+  },
+  {
+   "kind": "article",
+   "source": "O'Donovan et al., 2017",
+   "abstract_only": true,
+   "summary": {
+    "Aim": "The paper developed and applied the full Pasture Profit Index (PPI), a total economic merit index for ranking perennial ryegrass varieties for grass-based ruminant systems in Ireland. It added a measure of persistency to the approach of McEvoy et al. (2011).",
+    "Data and methods": "The traits were spring, mid-season (11 April–10 August) and autumn DM yield, first- and second-cut silage DM yield, grass quality from April to July, and sward persistency. Persistency was measured as the change in ground score (GS) across years, linked to a yield threshold at which a sward would be replaced. Data came from the Irish Recommended List trials for value for cultivation and use (VCU). These were analysed to estimate each variety's relative performance on each trait. The earlier method for economic values was used again with updated prices, and the values were applied to each variety's performance data.",
+    "Key findings": "Each one-unit fall in ground score was linked to a loss of 1,683 kg DM yield. Thirty-nine varieties were ranked. The top variety (Cv111) was worth €213 per ha per year, while the lowest (Cv201) was worth −€31 per ha per year. The authors conclude that the PPI gives farmers information on the economic merit of one variety over another, so they can make better choices. Note: the paper was published online in 2016 and appeared in the 2017 print issue.",
+    "Limitations": "Only the abstract was available, so the statistical models and details of the trial sites could not be checked. The index is based on Recommended List plot trials, not commercial farm data, and persistency is measured by a subjective ground score. Economic values depend on price assumptions, which change over time."
+   },
+   "id": "Pasture Profit Index with persistency (O'Donovan et al., 2017)"
+  },
+  {
+   "kind": "article",
+   "source": "Byrne et al., 2017",
+   "abstract_only": true,
+   "summary": {
+    "Aim": "This was the first large study of on-farm PRG variety evaluation in Ireland. It asked whether the performance of Recommended List varieties could be measured under commercial grazing conditions. The authors argue that cut-plot trials expose varieties to less stress than real farms and give limited guidance to breeders. (The full text is behind a paywall; this summary uses the abstract, plus how later papers describe the study where stated.)",
+    "Data and methods": "Monocultures of 11 Irish Recommended List PRG varieties were sown on 66 commercial farms across Ireland. Performance was measured over 3 years (2013–2015) using PastureBase Ireland. Hearn et al. (2023) state that their data collection used \"similar methodology\" to this study. A linear mixed model was used to estimate variety effects on total, seasonal, silage and grazed herbage production, dry matter digestibility (DMD) and sward density (ground score). Pairwise comparisons between varieties were also tested.",
+    "Key findings": "No significant variety effect was found for total, seasonal or silage herbage production. However, pairwise comparisons found significant differences between individual varieties. Grazed herbage yield was strongly correlated with total production (0.71). It differed significantly by variety, with a range of 1,927 kg DM/ha between the highest and lowest varieties. Variety affected sward quality and density: there was a range of 44 g/kg DM in DMD and 0.7 ground score units between the best and worst varieties. The authors conclude that on-farm evaluation can identify the varieties best suited to intensive grazing. They also say the variation found between varieties should support genetic gain in DM production, persistence and grazing efficiency. Later papers add context. Hearn et al. (2021) note that Byrne et al. (2017) reported yearly changes in variety differences, especially in autumn. Walsh et al. (2026) describe the 3-year window as a key limitation.",
+    "Limitations": "The study was short (3 years), so persistence into permanent pasture could not be judged. The lack of an overall variety effect on total yield, even though pairwise differences existed, suggests limited statistical power with 66 farms and 11 varieties. Details of the model, random effects and sample sizes could not be checked because only the abstract was read."
+   },
+   "id": "Three-year phenotypic evaluation of grass varieties on Irish farms (Byrne et al., 2017)"
+  },
+  {
+   "kind": "article",
+   "source": "Hearn et al., 2021",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The study describes how ten PRG varieties perform under grazing on commercial farms over seven years. It covers total, seasonal (spring, mid-season, autumn), grazing and silage DM, the number of grazing and silage events, and ground score. The authors argue that plot trials with mechanical cutting do not capture on-farm stresses, and they rarely run beyond 4 years.",
+    "Data and methods": "Data came from 559 paddocks on 98 commercial farms in 18 counties, 2013–2019, recorded in PastureBase Ireland. Most farms were on a Nitrates Derogation. The paddock profile in PBI holds size, altitude, aspect, drainage status, reseed date and method, variety and soil fertility. These are the same fields available in this project's dataset. Seasons were defined as spring 1 Feb–10 Apr, mid-season 11 Apr–6 Aug and autumn 7 Aug onwards (McEvoy et al., 2011). Rainfall and air and soil temperatures came from four Met Éireann inland stations (Moorepark, Johnstown Castle, Ballyhaise and Athenry). They were only described, not modelled. Ten varieties were used: AberChoice, AberGain, Astonenergy, Drumbo, Dunluce, Glenveagh, Kintyre, Majestic, Twymax and Tyrella. They were sown at 34.5 kg/ha from 2011 to 2018. There were 1,912 paddock-year records. Filters were the same as in Hearn et al. (2023): at least 30 measurements per year, and swards excluded until they had been through one winter. Linear mixed models were fitted in SAS PROC MIXED. Paddock nested within farm was a repeated measure with AR(1), and farm × year was a random effect. Fixed effects were variety, year, sward age (ages 7 and over coded as 7) and variety × year. A second model replaced variety × year with variety × sward age.",
+    "Key findings": "Variety was associated with total, spring and mid-season DM, grazing DM and the number of grazings. It was not associated with silage DM (P = 0.48). Only autumn DM and GS showed a variety × year interaction. For example, Dunluce was the top variety in autumn 2015 but the lowest in autumn 2017, a range of 1,594 kg DM/ha. AberGain had the highest total DM (15,434 kg DM/ha), which was 1,342 kg DM/ha/year more than the mean of the other varieties. It was also highest in spring (+184) and mid-season (+787). The gap between AberGain and Glenveagh was almost 10 t DM/ha over 6 years. Year effects were large. In the 2018 drought, DM fell to 0.82 of the mean of other years, and growth dropped below 30 kg DM/ha/day against a 7-year average of 60 for the same 4-week period. The best year was 2017 (1.1 of the mean). Mean total DM was 15,608 kg DM/ha in 2017 and 11,854 in 2018. The number of grazings ranged from 7.2 (Dunluce) to 8.0 (AberGain, Astonenergy). The 2016 season had 1.3 more grazings than 2018. Sward age tended to be associated with total DM (P = 0.05). Swards were most productive in their first full year, but some varieties increased with age (Dunluce +1,029 kg DM/ha from year 1 to year 7) and others decreased (Astonenergy −713). On-farm total DM correlated with Recommended List plot DM at r = 0.56, with some re-ranking among mid-ranked varieties. No clear advantage by ploidy was found.",
+    "Limitations": "Weather was only described, not included as a covariate. Location and soil were absorbed by the farm random effect. The authors call for larger samples to study variety × location. Data were entered by farmers, so accuracy depends on the farmer, although they had training and verification rules. Variety allocation was not random. Sward ages over 7 were pooled, and some varieties had no swards older than 6 years."
+   },
+   "id": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)"
+  },
+  {
+   "kind": "variety",
+   "id": "AberChoice"
+  },
+  {
+   "kind": "variety",
+   "id": "AberGain"
+  },
+  {
+   "kind": "variety",
+   "id": "Astonenergy"
+  },
+  {
+   "kind": "variety",
+   "id": "Drumbo"
+  },
+  {
+   "kind": "variety",
+   "id": "Dunluce"
+  },
+  {
+   "kind": "variety",
+   "id": "Glenveagh"
+  },
+  {
+   "kind": "variety",
+   "id": "Kintyre"
+  },
+  {
+   "kind": "variety",
+   "id": "Majestic"
+  },
+  {
+   "kind": "variety",
+   "id": "Twymax"
+  },
+  {
+   "kind": "variety",
+   "id": "Tyrella"
+  },
+  {
+   "kind": "article",
+   "source": "Hearn et al., 2023",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The study asks whether PRG varieties keep their dry matter (DM) production as swards age into permanent pasture (beyond 5 years) on commercial farms. It also tests whether ground score (GS), the visual density score used as a persistence proxy in the PPI, is really linked to long-term DM production. Finally, it asks whether yield in young swards predicts yield in older swards.",
+    "Data and methods": "Data came from 649 paddocks on 101 farms (98 dairy, 3 beef/sheep) in 18 counties, 2013–2020, recorded in PastureBase Ireland. Each farm acted as a replicate, and the paddock was the experimental unit nested within farm. Eight Recommended List varieties were sown as monocultures: AberChoice, AberGain, Astonenergy, Drumbo, Kintyre, Majestic, Twymax and Tyrella (four diploid and four tetraploid, heading 1–9 June). AberGain was sown on every farm, and each farm had a subset of the others. Allocation depended on the farmer's reseeding plans. PBI verification rules cap grass cover estimates at 0–3,500 kg DM/ha and silage at 0–10,000 kg DM/ha. Farms needed at least 30 grass measurements per year. Newly sown swards were excluded until they had been through one winter. Sample size was 1,807 paddock-year records. Trained assessors scored GS from 0 to 9 each winter. Linear mixed models were fitted in SAS PROC MIXED. Paddock nested within farm was a repeated measure with a first-order autoregressive (AR(1)) covariance, chosen by AIC. Farm × year was a random effect to absorb management and weather changes. Fixed effects were variety, year, sward age (ages 7 and over coded as 7) and variety × sward age. Outcomes were total DM, grazing DM, number of grazings and GS. Correlations between variety means at different sward ages were tested by regression.",
+    "Key findings": "Total DM was associated with sward age (P < 0.01), with no variety × sward-age interaction. One-year-old swards produced 998 kg DM/ha more than the average of 2- to 5-year-old swards, but ages 6 and 7 did not differ from age 1. Mean production dropped by 1,118 kg DM/ha from year 1 to year 2 and then levelled off. The authors describe this as a \"settling in\" phase. Variety was associated with total DM (P < 0.01). AberGain produced the most (15,457 kg DM/ha), which was 1,461 kg DM/ha more than the lowest variety. For grazing DM, AberGain was highest (13,416) and Tyrella lowest (11,811; P < 0.001). Mean DM of 1- to 4-year-old swards correlated with years 5–7 at r = 0.72 (2–4 vs 5–7: r = 0.71). Year 4 on its own was the best single predictor. The Spearman rank correlation for grazed DM between ages 1–4 and 5–7 was 0.95, so there was little re-ranking. For total DM the rank correlation was only moderate (r = 0.5). GS was only weakly linked to DM (r = 0.31 for total, 0.19 for grazed) and explained 10% of the variation in total DM (R² = 0.10). The authors question GS as a persistence measure in the PPI. The authors note that management and yearly climate are known to affect DM more than variety, and that the study period included the 2018 soil moisture deficit.",
+    "Limitations": "The farms were well managed and closely monitored, so results may not apply to average farms. Swards aged 7 and over were pooled, and older ages had few records. Variety allocation was not randomised; it depended on each farmer's plans. Weather was absorbed by the farm × year random term and not modelled explicitly. Only variety-level correlations across 8 varieties were used for the age analysis, which is a small sample for r values."
+   },
+   "id": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "kind": "article",
+   "source": "Walsh et al., 2026",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The paper asks whether perennial ryegrass (PRG) varieties chosen from the Pasture Profit Index (PPI) keep their performance differences when grown on commercial Irish dairy farms for up to 10 years. The authors point out that earlier on-farm studies covered only 3 years (Byrne et al., 2017) and 7 years (Hearn et al., 2023). Many farmers reseed less often than the recommended 12-year interval, so longer-term evidence is needed. The paper uses the same PastureBase Ireland (PBI) paddock-year data source as this project's project, over the same period (2013–2024).",
+    "Data and methods": "Data came from 108 pasture-based dairy farms, 2013–2024 inclusive, recorded in PastureBase Ireland (Hanrahan et al., 2017). Farmers profiled each paddock (area, soil fertility) and logged the variety and sowing date when they reseeded. Reseeding followed Teagasc (2014) best practice. Farmers recorded herbage mass weekly or every two weeks. They were trained, but each used their own method (rising plate meter, cut and weigh, or visual estimation). Inclusion rules: a farm needed at least 30 measurements, and each variety needed at least 5 replicates per year. Nine varieties were analysed: AberChoice (D), AberGain (T), AberMagic (D), Astonenergy (T), Drumbo (D), Dunluce (T), Glenveagh (D), Kintyre (T) and Tyrella (D). Heading dates ran from 28 May to 11 June. Linear mixed models were fitted in SAS 9.4. Fixed effects were variety, year and sward age (measurement year minus sowing year) and their interactions. Outcomes were annual DM production and number of grazings. The paper does not describe the random-effects structure.",
+    "Key findings": "Variety had a significant effect on annual herbage production (P < 0.001). The best variety (AberGain, about 14,750 kg DM/ha from Figure 1) produced +1,538 kg DM/ha more than the lowest (Tyrella). Ten-year-old swards yielded +839 kg DM/ha more than one-year-old swards. The authors note this goes against the common assumption that yield falls as swards age. There was no variety × sward-age interaction, so variety rankings held as swards aged. This agrees with Hearn et al. (2023). Year had a large effect (P < 0.001): there was a 4,107 kg DM/ha gap between the best year (2017, 15,739) and the worst (2024, 11,632). A variety × year interaction was also found, which the authors link to varieties responding differently to weather. Variety affected the number of grazings (mean 7.3 per year). AberGain had the most (7.7) and Dunluce the fewest (6.8). The number of grazings also interacted with sward age: Drumbo fell from 7.5 to 6.4 grazings between year 1 and year 10, while Glenveagh rose from 7.0 to 8.1.",
+    "Limitations": "This is a three-page conference paper. It gives no random-effect structure, variance components, model diagnostics or sample sizes per variety. There is likely survivorship bias, because paddocks kept for 10 years may be the better ones. Measurement methods are mixed and are not adjusted for. Weather is only captured through the year effect. No weather, soil or drainage covariates are modelled, and there is no out-of-sample prediction."
+   },
+   "id": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "kind": "variety",
+   "id": "AberMagic"
+  },
+  {
+   "kind": "article",
+   "source": "Byrne et al., 2018",
+   "abstract_only": true,
+   "summary": {
+    "Aim": "The paper looks at why some PRG varieties are grazed more efficiently than others. The aim was to find sward traits that breeders could select for to improve herbage use. The authors note that herbage use is closely linked to farm profit, but it is not measured in routine variety evaluation, and mechanical cutting cannot capture the interaction between plant and animal. (Full text is paywalled; the full abstract was read via the HAL record.)",
+    "Data and methods": "55 PRG varieties were used, both diploid and tetraploid, with intermediate and late heading dates. They were sown in plots of 3 m × 7 m (21 m²) in a randomised block design with three replicates per variety. The plots were rotationally grazed by lactating dairy cows in 2015 and 2016. Sward structural, morphological and chemical traits were measured. Grazing efficiency was measured as post-grazing sward height, where a lower residual means more efficient grazing. Analysis used SAS PROC MIXED to test fixed effects of traits and PROC GLM to relate the traits to grazing efficiency.",
+    "Key findings": "Varieties differed in grazing efficiency (P < 0.001). Tetraploids grazed more efficiently than diploids (P < 0.001), with post-grazing heights of 3.8 cm vs 4.1 cm. Greater free leaf lamina (P < 0.001), tiller mass (P < 0.05) and dry matter digestibility (P < 0.01) were each linked to better grazing efficiency. Walsh et al. (2026) cite this paper to explain why varieties differ in number of grazings on farms.",
+    "Limitations": "This was a plot experiment at one research site over two seasons, so it does not directly represent commercial farms. Grazing efficiency was measured through a single indicator (post-grazing height). Model details and effect sizes beyond the abstract could not be checked. Hearn et al. (2021) note that on commercial farms the differences in grazing events between varieties did not appear to be explained by ploidy. This suggests that the plot finding does not fully carry over to farms."
+   },
+   "id": "Traits behind the grazing efficiency of PRG varieties (Byrne et al., 2018)"
+  },
+  {
+   "kind": "article",
+   "source": "Tubritt et al., 2021",
+   "abstract_only": true,
+   "summary": {
+    "Aim": "Varieties are tested as monocultures, but farmers usually sow mixtures of three or more. The study tested whether monoculture performance is a reliable guide to how mixtures perform, especially for grazing-efficiency traits. (Full text is paywalled; the abstract was read via Semantic Scholar and HAL.)",
+    "Data and methods": "There were two field experiments. Each used two diploid and two tetraploid varieties, sown as monocultures and as two-, three- and four-variety mixtures. Study 1 used only late-heading varieties. Study 2 mixed late and intermediate heading dates. The plots were grazed by cattle, with 16 grazing events over two years. Production, grazing efficiency and nutritive quality were measured.",
+    "Key findings": "Some mixtures showed synergy for certain traits (performance above the mean of their component varieties), but this rarely beat the best monoculture. Ploidy differences seen in monocultures carried over into mixtures. Spreading heading dates within a mixture had few effects. There was no consistent evidence that mixtures were grazed more efficiently. Mixture values mostly fell within the range of their component varieties. The authors conclude that monoculture evaluation is a reliable indicator of mixture performance. Walsh et al. (2026) cite this paper, with Creighton (2012), for the recommendation to reseed every 12 years. Hearn et al. (2023) cite it for a reseeding cost of about €799/ha. These figures were not checked in the original.",
+    "Limitations": "The study was a short (two-year) plot study with cattle rather than dairy cows, and it used only four varieties per study. It does not look at on-farm or long-term performance."
+   },
+   "id": "PRG monocultures versus mixtures under grazing (Tubritt et al., 2021)"
+  },
+  {
+   "kind": "article",
+   "source": "Hanrahan et al., 2017",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The paper describes, evaluates and demonstrates PastureBase Ireland (PBI). PBI is a web and smartphone tool that gives farmers grassland decision support and also builds a national database of paddock-level grass data for benchmarking and research. It is the source of this project's response variables.",
+    "Data and methods": "System design. The paddock is the basic unit. Farmers build a paddock profile (size, location, soil type, altitude, drainage, cultivars, soil tests) and enter pasture cover estimates, ideally weekly, by plate meter or visual assessment. Each paddock has one of five statuses: Grass, Being Grazed, Silage, Reseed or Other Enterprise. Verification rules limit cover to 0–3,500 kg DM/ha, silage to 0–10,000 kg DM/ha and residual heights to 2.5–9 cm. If cover drops by more than 200 kg DM/ha between two estimates, the farmer is asked to record a grazing or silage event. Growth calculations. Daily growth is the change in cover divided by the number of days. There are separate formulas for grazed paddocks (using the previous growth rate, the grazing date and the residual) and for silage regrowth. The standard residual is 4 cm. Cumulative (annual) yield is the sum of daily growth plus recorded silage yields, with growth during silage closure removed to avoid double counting. Evaluation. PBI outputs were compared with Etesia mower cuts on 33 paddocks (252 defoliations) at Moorepark in 2014, using RMSE, relative prediction error (RPE) and the concordance correlation coefficient (CCC). Demonstration. Annual and seasonal yields were analysed for 75 commercial farms (2,547 paddocks, about 34 per farm) in 2014–2015, each with at least 30 cover estimates per year. Seasons were spring 1 Feb–10 Apr, mid-season 11 Apr–6 Aug and autumn 7 Aug onwards.",
+    "Key findings": "Individual defoliations: RMSE 409 kg DM/ha, RPE 21.3%, CCC 0.91, R² 0.84. Cumulative annual yield including silage: RMSE 2,270 kg DM/ha, RPE 15.4% (rated \"relatively acceptable\"), CCC 0.85, R² 0.58. PBI tended to overestimate (mean 16,412 vs 14,715 kg DM/ha from cuts). Annual yield excluding silage: RPE 21.8%, CCC 0.84, R² 0.88. On commercial farms, total farm growth rose from 12,733 kg DM/ha in 2014 to 13,197 in 2015 (P = 0.0434). The authors attribute this mainly to year and weather effects. Growth was split roughly 8–9% spring, 50–52% mid-season and 40–41% autumn. Variation was greater between paddocks within a farm than between farms. For example, the paddock SD was ±4,712 against a farm SD of ±3,026 kg DM/ha in 2014. The authors suggest this points to soil nutrients, poor cultivars or grazing management at paddock level.",
+    "Limitations": "The quality of PBI data depends on farmer input. The validation used one research farm, one year and trained visual assessors, so it may overstate accuracy on commercial farms where methods vary. RPE was above 20% for individual defoliations and for totals excluding silage. The commercial analysis covers only two years and uses simple t-tests."
+   },
+   "id": "PastureBase Ireland decision support system and database (Hanrahan et al., 2017)"
+  },
+  {
+   "kind": "article",
+   "source": "O'Donovan et al., 2002",
+   "abstract_only": true,
+   "summary": {
+    "Aim": "The study compared how accurately four non-destructive methods estimate herbage mass (HM) on swards rotationally grazed by dairy cows.",
+    "Data and methods": "The four methods were: visual estimation (VE), the rising plate meter (RPM), the Hill Farm Research Organisation sward stick (SS) and the pasture probe capacitance meter (PPCM). Estimates were taken on five occasions: July, September and November 1997, and April and May 1998. Each method was calibrated against cut quadrats. Two reference measures were used: available herbage cut to 40 mm above ground (AH) and total herbage cut to ground level (TH). Accuracy was judged using R², residual standard deviation (kg DM/ha) and coefficient of variation (CV).",
+    "Key findings": "Mean DM yield was 2,161 kg/ha for AH (s.d. 850.2) and 2,762 kg/ha for TH (s.d. 890.9). For available herbage (AH), R² was 0.95 for VE, 0.94 for RPM, 0.92 for SS and 0.72 for PPCM. Residual standard deviations for AH were 193, 222, 249 and 458 kg DM/ha, and CVs were 9%, 10%, 12% and 21% for VE, RPM, SS and PPCM. For total herbage (TH), R² was 0.88 (RPM), 0.87 (SS) and 0.76 (PPCM). Residual s.d. was 318, 331 and 442 kg DM/ha, and CVs were 12%, 12% and 16%. The authors concluded that visual estimation was the most accurate method and the capacitance meter was inaccurate.",
+    "Limitations": "Only the abstract was available, so details on the number of paddocks, the observers and the training of the visual assessors could not be checked. The study was done on research farm swards with trained staff over one year. On commercial farms, where many different farmers take measurements, error is likely to be larger and more variable. Visual estimation depends on the skill of the operator, and the good results may not carry over to less experienced assessors."
+   },
+   "id": "Four methods of herbage mass estimation (O'Donovan et al., 2002)"
+  },
+  {
+   "kind": "article",
+   "source": "Hurtado-Uria et al., 2013",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The study had three aims. First, it looked for patterns (trends) in weather data at Teagasc Moorepark, Co. Cork, from 1982 to 2010. Second, it tried to find which weather factors had the greatest influence on grass growth in each part of the year. Third, it examined when grass growth starts each spring over the 29-year period.",
+    "Data and methods": "Weather data: daily records from the Met Éireann station at Moorepark: rainfall, maximum, minimum and mean air temperature, soil temperature at 50 mm and 100 mm, solar radiation and sunshine hours. Evapotranspiration (ET) was calculated with the Hargreaves formula. Missing solar radiation was estimated from sunshine hours. Grass growth data: growth rates (kg DM/ha/day) came from plots cut every four weeks using the Corral and Fenlon (1978) method, with four series of plots harvested in rotation one week apart. Management stayed the same across years, but the perennial ryegrass cultivars in the plots changed every 5–10 years. There were no growth data for 1996, so 28 years of growth were used. Seasons: the year was split into four biologically based seasons: season 1 (January–March, vegetative), season 2 (April–mid-June, reproductive and peak growth), season 3 (mid-June–August, growth declining) and season 4 (September–December). Statistics: trends were checked with five-year moving averages and ordinary least squares regression on time. Variability was measured with the coefficient of variation (CV). Weekly weather was related to weekly growth using Pearson correlations and forward stepwise linear regression for each season, run with and without ET. Multicollinearity was checked with the variance inflation factor (VIF), and variables with VIF above 10 were excluded. There were 1,078 weekly growth observations. Start of growth: defined as the first day on which growth reached 10 kg DM/ha/day. Soil and air temperatures were accumulated from 1 January up to that day.",
+    "Key findings": "Weather trends: annual sunshine hours rose significantly (P < 0.001), by roughly 400 hours over the period. Annual solar radiation and soil temperatures at both depths also rose significantly. Air temperature rose by about 0.5 °C, but this was not statistically significant. Rainfall was the most variable weather factor (monthly CV up to 67% in August), and annual rainfall showed a slight, non-significant fall. Growth variability: growth varied greatly within years (CV = 85% in 1989) and between years (inter-annual CV = 14%). The highest mean growth was 72 kg DM/ha/day (1997) and the lowest was 41 kg DM/ha/day (1982). Weather drivers by season (without ET): soil temperature at 50 mm, solar radiation and rainfall in season 1; soil temperature at 50 mm in season 2; maximum temperature, solar radiation, sunshine and minimum temperature in season 3; solar radiation and sunshine in season 4. The best fit was in season 4 (adjusted R² = 0.612). With ET included: ET was the main factor in three of the four seasons. Seasons 1 and 4 fitted best (adjusted R² > 0.5), but seasons 2 and 3 fitted poorly (adjusted R² = 0.121 and 0.326). In mid-summer (season 3), higher temperatures were linked to lower growth. Rainfall: no strong relationship between rainfall and growth was found in any season. The authors link low growth to very dry spells (for example the summers of 1995 and 2006). Start of growth: on average it took 64 days from 1 January to reach 10 kg DM/ha/day (range 36–113 days). This needed about 325 °C of accumulated soil temperature (CV = 27%). The five-year moving average suggested an earlier start over time, but the trend was not significant.",
+    "Limitations": "The study used one site with free-draining soil (Moorepark), so the results may not transfer to other soils or regions. Plot growth under cutting is not the same as growth on commercial grazing farms, and cultivars changed over time without being modelled. The authors say 29 years is short for climate analysis, so the trends might reflect natural cycles (for example the North Atlantic Oscillation). Weekly regressions explained little variation in the peak season (spring and summer). The authors conclude that a mechanistic model is needed to capture the interactions between weather, management and soil."
+   },
+   "id": "Meteorological data and grass growth in the south of Ireland (Hurtado-Uria et al., 2013)"
+  },
+  {
+   "kind": "article",
+   "source": "Hurtado-Uria et al., 2013",
+   "abstract_only": true,
+   "summary": {
+    "Aim": "The paper tested whether existing grass growth models, built elsewhere for perennial ryegrass in temperate climates, could predict grass growth under Irish conditions. The authors meant it as a starting point for adapting a model for Ireland. They note that grass growth is highly seasonal and hard to predict, and that a model able to predict growth week by week would be a useful budgeting tool for farmers.",
+    "Data and methods": "Three published models were compared: Johnson & Thornley (1983) (J&T model), Jouven et al. (2006) (J model) and Brereton et al. (1996) (B model). According to the abstract, the models range from simple empirical to complex mechanistic. Models were run with meteorological data from Teagasc Moorepark, and their predictions were compared with grass growth measured at Moorepark over five years. Accuracy was measured with root mean square error (RMSE) and mean square prediction error (MSPE), for whole years and for spring (February–April), mid-season (April–August) and autumn (August–October).",
+    "Key findings": "The J&T model over-predicted growth in all five years and predicted a primary (spring–early summer) growth peak that was too high. The J and B models predicted growth much closer to measured values. Overall, the J model had the lowest RMSE in 3 of the 5 years and the B model in the other 2. Performance varied by season: in spring the B model had the lowest RMSE and MSPE; in mid-season the B model was closest to measured growth; in autumn the J model was closest. The authors conclude that the J model and the B model have the greatest potential for Irish use, but only with some modifications. The J (Jouven) model was later adapted to become the MoSt GG model (Ruelle, Hennessy and Delaby, 2018).",
+    "Limitations": "Based on the abstract, the evaluation used one research site (Moorepark) and only five years, so how well the models transfer to other soils, regions and farm management is untested. Measured \"truth\" came from research plots, not grazed commercial paddocks. The models were used as published and not recalibrated. The best model changed by season, so no single model was best all year. This summary is based on the abstract only. Details of calibration, inputs and statistical results could not be checked from the full text."
+   },
+   "id": "Evaluation of three grass growth models for Ireland (Hurtado-Uria et al., 2013)"
+  },
+  {
+   "kind": "article",
+   "source": "Ruelle et al., 2018",
+   "abstract_only": true,
+   "summary": {
+    "Aim": "The aim was to build and test a daily, paddock-level grass growth model for pasture-based systems in Ireland. The authors start from the point that grazed grass is the cheapest feed in humid-temperate regions, but growth varies a lot and is hard to predict because it depends on climate, soil type and soil nutrients.",
+    "Data and methods": "The MoSt GG model is a dynamic model written in C++. It was built by adapting an existing grass growth model and adding a nitrogen (N) sub-model and a soil water sub-model. McDonnell et al. (2019), read in full, confirm that the base model was Jouven et al. (2006), adapted for Irish conditions by Hurtado-Uria. Inputs: weather data, grazing management decisions and N fertiliser application. McDonnell et al. (2019) list the inputs in more detail: soil clay, sand and organic matter content; fertiliser details; and cutting and grazing data such as paddock size, number of animals, and pre- and post-grazing heights. Outputs: daily grass growth, soil mineral N, grass N uptake, grass N content and nitrate (NO3−) leaching. Evaluation: predicted and measured biomass were compared for each paddock using 2 years of data from an experimental farm. The model was also tested across management scenarios (N from 0 to 650 kg N/ha per year, different defoliation methods) and different weather conditions.",
+    "Key findings": "The mean root mean square prediction error (RMSPE) at the measurement level was 505 kg DM/ha. When averaged by week of year it fell to 321 kg DM/ha, so the model is more reliable for average patterns than for single measurements. The average growth response to fertiliser N was 9.6 kg DM per kg N (range 0.8 to 16.2 kg DM/kg N). The authors say this is within the range of previously published studies. The model responds to daily weather, to the pattern and method of defoliation (grazing or cutting), and simulates daily changes in soil mineral and organic N. It works in both grazing and cutting scenarios, which matters because Irish paddocks are used for both grazing and silage.",
+    "Limitations": "The evaluation described in the abstract used only 2 years of data from one experimental farm, so performance on commercial farms with different soils was not shown in this paper. The model simulates perennial ryegrass swards generally. From the abstract there is no sign that it represents cultivar (variety) differences or sward age, which are the focus of this project's RQ1. This is an inference from the listed inputs and should be checked against the full text. As a mechanistic model it needs detailed inputs (soil texture, N, management) that may not be available for every farm. McDonnell et al. (2019) later found that the model under-predicted growth early and late in the season and missed extreme growth values. This summary is based on the abstract only."
+   },
+   "id": "The MoSt grass growth model (Ruelle et al., 2018)"
+  },
+  {
+   "kind": "article",
+   "source": "McDonnell et al., 2019",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The study tested whether weather forecasts, not only past weather observations, could be used as inputs to the MoSt grass growth model (MoSt GGM) without a large loss of accuracy. It also aimed to identify which forecast type works best for predicting grass growth up to ten days ahead to support farm decisions.",
+    "Data and methods": "Model: the MoSt GGM (Ruelle et al., 2018), a mechanistic C++ model adapted from Jouven et al. (2006), with N, soil and water sub-models. It predicts daily paddock-level growth that can be summed over time and across paddocks. Six weather inputs: (1) observed weather from the Met Éireann synoptic station at Moorepark (2008–2016): rainfall, solar radiation and maximum, minimum and mean air temperature; (2) ECMWF high-resolution deterministic forecasts for 1 to 10 days ahead; (3) forecasts bias-corrected monthly; (4) forecasts bias-corrected yearly; (5) forecasts bias-corrected by a regression model with month as a factor; (6) mean climatological \"forecasts\" (monthly averages), used as a low-skill baseline. All bias corrections used leave-one-year-out training. Study 1 (fertiliser study): growth predictions for 2008–2016 using forecasts were compared with predictions using observed weather, at four N levels (0, 100, 200 and 300 kg N/ha). Study 2 (observed growth study): predictions were compared with measured growth on 54 perennial ryegrass paddocks at Curtins Research Farm, Moorepark, from 2013 to 2016. Growth was measured by weekly visual assessment of grass cover, calibrated by cut-and-weigh. The farm management of each paddock was reproduced in the model. Metrics: mean systematic bias, MSE, RMSE and relative prediction error. MSE was split into mean bias, slope bias and random variation.",
+    "Key findings": "Predicted yearly growth rose with N. For 2016 with observed weather, it was 10,100, 12,800, 14,800 and 16,200 kg DM/ha at 0, 100, 200 and 300 kg N/ha. Forecast accuracy was similar across N levels. ECMWF forecasts beat the climatology baseline up to six days ahead, and up to ten days ahead after bias correction (abstract). Forecasts bias-corrected by the regression model gave the lowest RMSE up to eight days ahead, but they smoothed out day-to-day variation. Most of the prediction error from ECMWF inputs was random variation (always above 67% of MSE). Most of the rest was slope bias. In June 2012, poor solar radiation and rainfall forecasts caused over-prediction. Model-based bias correction of day-9 forecasts reduced RMSE from 37.8 to 29.2 kg DM/ha. Against observed farm growth, RMSE with actual weather was 18.8, 16.7, 14.7 and 16.4 (kg DM/ha, daily averages of weekly growth) for 2013–2016. All inputs predicted season totals reasonably well, but all over-predicted total growth in 2013–2015. Growth late in the season was under-predicted, and some large weekly swings were missed whatever weather input was used. The observed paddock-to-paddock variation was slightly higher than the model predicted. Overall conclusion: ECMWF forecasts are the best practical input because they capture weather variability and do not need local observations for bias correction.",
+    "Limitations": "The study used one well-managed research farm with free-draining soils and high growth. The authors say the tool would need to work across many locations, soils and management levels to be useful in PastureBase Ireland. Visual cover assessment carries measurement error. The authors suggest it may over-estimate cover late in the season. The model was weak on extremes and at the start and end of the season, and internal processes (for example N leaching, soil water) could not be checked against observations. Only perennial ryegrass swards were modelled. Variety was not a factor."
+   },
+   "id": "Weather forecasts to enhance an Irish grass growth model (McDonnell et al., 2019)"
+  },
+  {
+   "kind": "article",
+   "source": "Schulte et al., 2015",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The note formally presents a new version of the Hybrid Soil Moisture Deficit model (HSMD2.0). It brings together changes made since the original 2005 model and presents a new Indicative Soil Drainage Map for Ireland.",
+    "Data and methods": "HSMD is a simple daily water balance. Soil moisture deficit (SMD) on a day equals the previous day's SMD, minus rainfall, plus actual evapotranspiration, plus drainage. Evapotranspiration is calculated with the Penman–Monteith equation from weather data or weather model output. Drainage is modelled by soil drainage class. The original model had three classes: well, moderately and poorly drained. Version 2.0 adds two new classes: excessively drained and imperfectly drained. It also adds an optional topographic wetness index (TWI) module, which reduces drainage by a factor Y (0.8 to 10) based on the landscape position. Maximum SMD is 110 mm for most classes and 50 mm for excessively drained soils. In v2.0, moderately drained soils return to field capacity at the end, not the start, of the first dry day after winter rain. Drainage classes were assigned to soil subgroups in the new Irish Soil Classification System using diagnostic features (gleyic, stagnic, organic matter, argic and spodic horizons). The old and new versions were compared using 2013 weather data for Johnstown Castle.",
+    "Key findings": "The well, moderately and poorly drained classes give broadly similar results in both versions, so new outputs can be compared with past ones. Moderately drained soils now reach field capacity one day after well-drained soils, so the two classes no longer behave the same. The imperfectly drained class sits between moderate and poor, which justifies adding it. Field capacity days at Johnstown Castle in 2013 were: excessive 79, well 72, moderate 104 (72 in the old version), imperfect 121 and poor 152. The model is used by Met Éireann for weekly SMD reports across Ireland and had been cited in more than 50 publications. The new drainage map is at 1:250,000 scale.",
+    "Limitations": "The authors warn that the drainage map shows only the dominant class in each soil association and should not be used to give drainage classes to individual points or fields. Field-level assignment needs an in-field visual check. It is a short note with one example site and year, not a full validation. The model is a simple bucket model and does not capture all soil hydraulic detail."
+   },
+   "id": "Hybrid Soil Moisture Deficit model v2.0 (Schulte et al., 2015)"
+  },
+  {
+   "kind": "article",
+   "source": "Teagasc, 2017",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The booklet, written by the Teagasc Grassland Science Department, gives farmers practical advice on when and how to reseed.",
+    "Data and methods": "It draws on Moorepark research and PastureBase Ireland, which then showed dairy farms growing 13.7 t DM/ha per year. It covers choosing paddocks, timing, soil fertility, drainage, cultivation, weed control and costs.",
+    "Key findings": "Only about 2% of Irish grassland is reseeded each year. Old permanent pasture grows on average 3 t DM/ha per year less than ryegrass-dominated swards and is up to 25% less responsive to nitrogen. A sward with 100% ryegrass grew 2.7 t DM/ha more than one with 15%, mostly in spring; pastures with less than 40% ryegrass should be reseeded. Low ryegrass content can cost dairy farmers up to €300/ha in lost grass. Soil should be tested before reseeding: target pH 6.3 on mineral soils and P and K at index 3; drainage problems should be fixed first. Reseeding cost about €750/ha (€302/acre), with a target of fewer than 60 days out of production.",
+    "Limitations": "Extension material, not peer-reviewed; the cost figures are from 2017. It tells farmers to reseed poorer performing paddocks but gives no method to identify them from yield data."
+   },
+   "id": "Pocket manual for reseeding (Teagasc, 2017)"
+  },
+  {
+   "kind": "article",
+   "source": "Hearn and O'Donovan, n.d.",
+   "abstract_only": false,
+   "summary": {
+    "Aim": "The paper asks whether PRG varieties keep their DM production as swards age on commercial farms, measuring persistence by DM rather than by ground score on plots.",
+    "Data and methods": "Eight varieties were sown as monocultures in 649 paddocks on 101 farms between 2012 and 2021: AberChoice, AberGain, Astonenergy, Drumbo, Kintyre, Majestic, Twymax and Tyrella. Paddocks were managed like the rest of the farm (grazing, fertiliser, weed control). Growth data came from PastureBase Ireland; farms needed at least 30 farm walks per year, or the paddocks were excluded for that year.",
+    "Key findings": "One-year-old swards grew 955 kg DM/ha more than the average of 2- to 4-year-old swards. There was no difference in DM between one-year-old and 5- to 8-year-old swards. The differences between varieties changed little as swards aged. AberGain grew the most (15,376 kg DM/ha per year), 1,389 kg DM/ha per year more than the lowest variety. Reseeding is often the most expensive part of producing grass, recently estimated by Teagasc at €1,100/ha. The authors suggest the value of reseeding with better varieties may be underestimated when soil fertility, climate and grazing are well managed.",
+    "Limitations": "A two-page extension paper with no statistical model details or p-values, and no year of publication printed. The farms are well-managed trial farms, and paddocks kept for eight years may be the better ones. Weather is not considered, and the data overlap with Hearn et al. (2023)."
+   },
+   "id": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  }
+ ],
+ "edges": [
+  {
+   "source": "Sward age",
+   "target": "Pasture Profit Index with persistency (O'Donovan et al., 2017)"
+  },
+  {
+   "source": "Sward age",
+   "target": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)"
+  },
+  {
+   "source": "Sward age",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Sward age",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Sward age",
+   "target": "Pocket manual for reseeding (Teagasc, 2017)"
+  },
+  {
+   "source": "Sward age",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "New swards",
+   "target": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)"
+  },
+  {
+   "source": "New swards",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "New swards",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Reseeding",
+   "target": "PRG monocultures versus mixtures under grazing (Tubritt et al., 2021)"
+  },
+  {
+   "source": "Reseeding",
+   "target": "Pocket manual for reseeding (Teagasc, 2017)"
+  },
+  {
+   "source": "Reseeding",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Variety",
+   "target": "Economic ranking index for ryegrass cultivars (McEvoy et al., 2011)"
+  },
+  {
+   "source": "Variety",
+   "target": "Pasture Profit Index with persistency (O'Donovan et al., 2017)"
+  },
+  {
+   "source": "Variety",
+   "target": "Three-year phenotypic evaluation of grass varieties on Irish farms (Byrne et al., 2017)"
+  },
+  {
+   "source": "Variety",
+   "target": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)"
+  },
+  {
+   "source": "Variety",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Variety",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Variety",
+   "target": "Traits behind the grazing efficiency of PRG varieties (Byrne et al., 2018)"
+  },
+  {
+   "source": "Variety",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Mixtures",
+   "target": "PRG monocultures versus mixtures under grazing (Tubritt et al., 2021)"
+  },
+  {
+   "source": "Ploidy",
+   "target": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)"
+  },
+  {
+   "source": "Ploidy",
+   "target": "Traits behind the grazing efficiency of PRG varieties (Byrne et al., 2018)"
+  },
+  {
+   "source": "Ploidy",
+   "target": "PRG monocultures versus mixtures under grazing (Tubritt et al., 2021)"
+  },
+  {
+   "source": "Ground score",
+   "target": "Pasture Profit Index with persistency (O'Donovan et al., 2017)"
+  },
+  {
+   "source": "Ground score",
+   "target": "Three-year phenotypic evaluation of grass varieties on Irish farms (Byrne et al., 2017)"
+  },
+  {
+   "source": "Ground score",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Soil fertility",
+   "target": "PastureBase Ireland decision support system and database (Hanrahan et al., 2017)"
+  },
+  {
+   "source": "Soil fertility",
+   "target": "The MoSt grass growth model (Ruelle et al., 2018)"
+  },
+  {
+   "source": "Soil fertility",
+   "target": "Pocket manual for reseeding (Teagasc, 2017)"
+  },
+  {
+   "source": "Drainage",
+   "target": "Hybrid Soil Moisture Deficit model v2.0 (Schulte et al., 2015)"
+  },
+  {
+   "source": "Drainage",
+   "target": "Pocket manual for reseeding (Teagasc, 2017)"
+  },
+  {
+   "source": "Weather",
+   "target": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)"
+  },
+  {
+   "source": "Weather",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Weather",
+   "target": "Meteorological data and grass growth in the south of Ireland (Hurtado-Uria et al., 2013)"
+  },
+  {
+   "source": "Weather",
+   "target": "Weather forecasts to enhance an Irish grass growth model (McDonnell et al., 2019)"
+  },
+  {
+   "source": "Weather",
+   "target": "Hybrid Soil Moisture Deficit model v2.0 (Schulte et al., 2015)"
+  },
+  {
+   "source": "Seasonal growth",
+   "target": "Economic ranking index for ryegrass cultivars (McEvoy et al., 2011)"
+  },
+  {
+   "source": "Seasonal growth",
+   "target": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)"
+  },
+  {
+   "source": "Seasonal growth",
+   "target": "PastureBase Ireland decision support system and database (Hanrahan et al., 2017)"
+  },
+  {
+   "source": "Seasonal growth",
+   "target": "Meteorological data and grass growth in the south of Ireland (Hurtado-Uria et al., 2013)"
+  },
+  {
+   "source": "Grazing",
+   "target": "Cost of home-produced feeds (Finneran et al., 2012)"
+  },
+  {
+   "source": "Grazing",
+   "target": "Pasture use and dairy farm profitability (Hanrahan et al., 2018)"
+  },
+  {
+   "source": "Grazing",
+   "target": "Three-year phenotypic evaluation of grass varieties on Irish farms (Byrne et al., 2017)"
+  },
+  {
+   "source": "Grazing",
+   "target": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)"
+  },
+  {
+   "source": "Grazing",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Grazing",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Grazing",
+   "target": "Traits behind the grazing efficiency of PRG varieties (Byrne et al., 2018)"
+  },
+  {
+   "source": "Silage",
+   "target": "Cost of home-produced feeds (Finneran et al., 2012)"
+  },
+  {
+   "source": "Silage",
+   "target": "Economic ranking index for ryegrass cultivars (McEvoy et al., 2011)"
+  },
+  {
+   "source": "Silage",
+   "target": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)"
+  },
+  {
+   "source": "Cost and profit",
+   "target": "Cost of home-produced feeds (Finneran et al., 2012)"
+  },
+  {
+   "source": "Cost and profit",
+   "target": "Pasture use and dairy farm profitability (Hanrahan et al., 2018)"
+  },
+  {
+   "source": "Cost and profit",
+   "target": "Economic ranking index for ryegrass cultivars (McEvoy et al., 2011)"
+  },
+  {
+   "source": "Cost and profit",
+   "target": "Pasture Profit Index with persistency (O'Donovan et al., 2017)"
+  },
+  {
+   "source": "Cost and profit",
+   "target": "Pocket manual for reseeding (Teagasc, 2017)"
+  },
+  {
+   "source": "Cost and profit",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Measuring grass",
+   "target": "PastureBase Ireland decision support system and database (Hanrahan et al., 2017)"
+  },
+  {
+   "source": "Measuring grass",
+   "target": "Four methods of herbage mass estimation (O'Donovan et al., 2002)"
+  },
+  {
+   "source": "Growth models",
+   "target": "Evaluation of three grass growth models for Ireland (Hurtado-Uria et al., 2013)"
+  },
+  {
+   "source": "Growth models",
+   "target": "The MoSt grass growth model (Ruelle et al., 2018)"
+  },
+  {
+   "source": "Growth models",
+   "target": "Weather forecasts to enhance an Irish grass growth model (McDonnell et al., 2019)"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "AberChoice"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "AberGain"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "Astonenergy"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "Drumbo"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "Dunluce"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "Glenveagh"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "Kintyre"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "Majestic"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "Twymax"
+  },
+  {
+   "source": "Agronomic performance of ten PRG varieties on farms (Hearn et al., 2021)",
+   "target": "Tyrella"
+  },
+  {
+   "source": "AberChoice",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "AberChoice",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "AberChoice",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "AberGain",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "AberGain",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "AberGain",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Astonenergy",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Astonenergy",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Astonenergy",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Drumbo",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Drumbo",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Drumbo",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Dunluce",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Glenveagh",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Kintyre",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Kintyre",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Kintyre",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Majestic",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Majestic",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Twymax",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Twymax",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Tyrella",
+   "target": "Seven-year on-farm persistence of PRG varieties (Hearn et al., 2023)"
+  },
+  {
+   "source": "Tyrella",
+   "target": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)"
+  },
+  {
+   "source": "Tyrella",
+   "target": "DM production persistence of PRG swards on farms (Hearn and O'Donovan, n.d.)"
+  },
+  {
+   "source": "Ten-year on-farm evaluation of PRG varieties (Walsh et al., 2026)",
+   "target": "AberMagic"
+  }
+ ]
+}
