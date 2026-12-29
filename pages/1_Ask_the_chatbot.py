@@ -51,13 +51,15 @@ def ask_claude(key, system, messages):
 # =============================================================================
 side = st.sidebar
 key  = secret("ANTHROPIC_API_KEY")
-if key:                                                                 # the saved key is paid by the owner, so visitors need the password
+if key and not ss.get("password_ok"):                                   # the saved key is paid by the owner, so visitors need the password once per visit
     side.header("Password")
     typed = side.text_input("Password for the chatbot", type="password", help="Ask the person who shared the app with you.")
-    if not secret("CHAT_PASSWORD") or typed != secret("CHAT_PASSWORD"):
-        key = None
-        side.warning("This password is not right." if typed else "Type the password to use the chatbot.")
-else:
+    if secret("CHAT_PASSWORD") and typed == secret("CHAT_PASSWORD"):
+        ss["password_ok"] = True
+        st.rerun()
+    key = None
+    side.warning("This password is not right." if typed else "Type the password to use the chatbot.")
+elif not key:
     side.header("Claude")
     key = side.text_input("Claude API key", type="password", help="From platform.claude.com. It is kept only until you close the app.")
 side.header("Teagasc articles")
