@@ -1,7 +1,6 @@
 # =============================================================================
 # MAP AND REGIONS: the plots of the notebooks (code in plots.py), from the tables in data/
 # =============================================================================
-import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
@@ -31,12 +30,6 @@ for box, name in zip(m, ["Total_DM_S"] + SEASON_COLS):
     box.metric(name, f"{top[name].iloc[0]:,.0f}" if enough else "-")
 m[4].metric("Farms", f"{top['farms'].iloc[0]:.0f}" if enough else f"under {MIN_FARMS}")
 
-def show(title, fig, source):
-    st.subheader(title)
-    st.pyplot(fig, width="stretch")
-    plt.close(fig)
-    st.caption(source)
-
 # map and seasonal growth side by side, the other plots full width under them
 left, right = st.columns(2, gap="large")
 with left:
@@ -45,8 +38,12 @@ with left:
     st.caption(f"Move the mouse over a region to see its numbers. Grey: fewer than {MIN_FARMS} farms. White: no data or another region. From notebook 01, section 7.")
 with right:
     st.subheader("Seasonal growth by year")
-    st.plotly_chart(plots.seasonal_growth_by_year(years[years["REGION"] == region]), width="stretch")
+    st.plotly_chart(plots.seasonal_growth_by_year(years[years["REGION"] == region]), width="stretch", config={"displayModeBar": False})
     st.caption(f"{region}, all years. From notebook 01, section 6.")
-show("Mean grass growth per region", plots.region_by_year(years, region), f"Blank where fewer than {MIN_FARMS} farms. From notebook 07, section 3.")
-show(f"Sward age, {region}", plots.sward_age(by_age[by_age["REGION"] == region]),
-     "All years. Age 0 is the sowing year. Raw means: older swards also hold older varieties. From notebook 03, section 9.1.")
+st.subheader("Mean grass growth per region")
+st.plotly_chart(plots.region_by_year(years, region), width="stretch", config={"displayModeBar": False})
+st.caption(f"Blank where fewer than {MIN_FARMS} farms. From notebook 07, section 3.")
+st.subheader(f"Sward age, {region}")
+for fig in plots.sward_age(by_age[by_age["REGION"] == region]):
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+st.caption("All years. Age 0 is the sowing year. Raw means: older swards also hold older varieties. From notebook 03, section 9.1.")

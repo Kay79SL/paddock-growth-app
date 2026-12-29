@@ -14,10 +14,10 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from matplotlib.colors import to_hex
-from matplotlib.patches import Patch
 
 from common import BOUNDARY_PATH, MIN_FARMS, SEASON_COLS
 
+NUMBER         = "%{y:,.0f}<extra></extra>"      # hover: the line of the legend and the number, no name
 SEASON_COLOURS = {"Spring": "#A8AB6E", "Mid-season": "#7F9DB5", "Autumn": "#DE9A6E"}
 COLOUR_FULL, COLOUR_OVER = "#C0705A", "#A58A9A"
 MIST, OLIVE, TERRACOTTA  = "#B9CAD4", "#A8AB6E", "#C0705A"
@@ -54,28 +54,23 @@ def growth_in_kg(d, height=330):
         color=alt.Color("Part:N", scale=alt.Scale(domain=["Grazed DM", "Silage"], range=["#2d7a43", "#e0a030"]), legend=alt.Legend(orient="top", title=None)),
         tooltip=["Year:O", "Part:N", alt.Tooltip("kg DM/ha:Q", format=",.0f")]).properties(height=height)
 
-def seasonal_growth(rec, years, size=(12, 4)):
+def seasonal_growth(rec, years, height=400):
     """Notebook 02, cell 17: spring, mid-season and autumn growth of a paddock, with its reseeding years."""
     p = rec.set_index("YEAR").reindex(years)
     sowings = rec.dropna(subset=["YEAR_SOW"]).groupby("YEAR_SOW")["SOWING_TYPE"].first().reset_index()
     sowings = sowings[sowings["YEAR_SOW"].between(rec["YEAR"].min(), rec["YEAR"].max())]      # sowings inside the recorded years
     top = max(14000, 1.12 * rec[SEASON_COLS].max().max())
-    fig, ax = plt.subplots(figsize=size)
+    fig = go.Figure()
     for _, s in sowings.iterrows():
         full = s["SOWING_TYPE"] == "Full reseed"
         colour = COLOUR_FULL if full else COLOUR_OVER
-        ax.axvspan(s["YEAR_SOW"] - 0.5, s["YEAR_SOW"] + 0.5, color=colour, alpha=0.10)
-        ax.axvline(s["YEAR_SOW"] - 0.5, color=colour, ls="--", lw=1)
-        ax.text(s["YEAR_SOW"], 0.97 * top, "full" if full else "over", ha="center", va="top", color=colour, fontsize=8, fontweight="bold")
+        fig.add_vrect(x0=s["YEAR_SOW"] - 0.5, x1=s["YEAR_SOW"] + 0.5, fillcolor=colour, opacity=0.12, line_width=0)
+        fig.add_vline(x=s["YEAR_SOW"] - 0.5, line=dict(color=colour, dash="dash", width=1))
+        fig.add_annotation(x=s["YEAR_SOW"], y=0.97 * top, text="<b>full</b>" if full else "<b>over</b>", showarrow=False, font=dict(color=colour, size=11))
     for col, (name, colour) in zip(SEASON_COLS, SEASON_COLOURS.items()):
-        ax.plot(years, p[col].values, color=colour, lw=2.2, marker="o", ms=4, label=name)
-    ax.set_xticks(years if size[0] > 8 else years[::2])
-    ax.set_ylim(0, top)
-    ax.set_ylabel("Seasonal growth (kg DM/ha)")
-    if size[0] > 8:
-        extra = [Patch(color=COLOUR_FULL, alpha=0.25, label="Full reseed year"), Patch(color=COLOUR_OVER, alpha=0.25, label="Over-sowing year")]
-        ax.legend(handles=ax.get_legend_handles_labels()[0] + extra, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1))
-    plt.tight_layout()
+        fig.add_trace(go.Scatter(x=years, y=p[col], mode="lines+markers", name=name, line=dict(color=colour, width=2.5), hovertemplate=NUMBER))
+    fig.update_layout(height=height, margin=dict(l=0, r=0, t=30, b=0), hovermode="x unified", legend=dict(orientation="h", y=1.02, yanchor="bottom"),
+                      yaxis=dict(title="Seasonal growth (kg DM/ha)", range=[0, top]), xaxis=dict(dtick=1 if height > 300 else 2, range=[years[0] - 0.6, years[-1] + 0.6]))
     return fig
 
 # =============================================================================
@@ -104,7 +99,7 @@ def region_map(t, counties, chosen):
             if pd.notna(t.loc[place, "farms"]):
                 mean   = t.loc[place, "Total_DM_S"]
                 colour = to_hex(plt.cm.YlGn((mean - low) / (high - low)))
-                hover  = f"<b>{place}</b><br>Mean Total_DM_S: {mean:,.0f} kg DM/ha<br>Farms: {t.loc[place, 'farms']:.0f}"
+                hover  = f"<b>{place}</b><br>{mean:,.0f} kg DM/ha<br>Farms: {t.loc[place, 'farms']:.0f}"
         outline = np.vstack([np.vstack([ring, [np.nan, np.nan]]) for ring in rings])                # nan = gap between islands
         fig.add_trace(go.Scatter(x=outline[:, 0], y=outline[:, 1], mode="lines", line=dict(color="grey", width=0.7), fill="toself",
                                  fillcolor=colour, hoveron="fills", hoverinfo="text", text=hover, showlegend=False))
@@ -124,53 +119,43 @@ def region_map(t, counties, chosen):
 
 def region_by_year(t, chosen):
     """Notebook 07, cells 6 and 9: mean growth per region and year. The other regions are paler when one is chosen."""
-    fig, ax = plt.subplots(figsize=(16, 6))
-    for region, part in t.groupby("REGION"):
-        style = dict(color="black", lw=3) if region == "All regions" else dict(lw=1.5)
+    fig = go.Figure()
+    for i, (region, part) in enumerate(t.groupby("REGION")):
+        total = region == "All regions"
         pale  = chosen != "All regions" and region not in (chosen, "All regions")
-        ax.plot(part["YEAR"].astype(int), part["Total_DM_S"] / 1000, marker="o", label=region, alpha=0.2 if pale else 1, **style)
-    ax.set_xlabel("Year")
-    ax.set_ylabel("Mean growth (t DM/ha, rounded)")
-    ax.set_xticks(sorted(t["YEAR"].astype(int).unique()))
-    ax.grid(alpha=0.3)
-    ax.legend(ncol=2, fontsize=9)
-    plt.tight_layout()
+        fig.add_trace(go.Scatter(x=part["YEAR"].astype(int), y=part["Total_DM_S"] / 1000, mode="lines+markers", name=region, opacity=0.2 if pale else 1,
+                                   line=dict(color="black" if total else to_hex(plt.cm.tab10(i)), width=4 if total else 2),
+                                   hovertemplate="%{y:.1f}<extra></extra>"))
+    fig.update_layout(height=480, margin=dict(l=0, r=0, t=10, b=0), hovermode="x unified", legend=dict(orientation="h", y=-0.15),
+                        yaxis_title="Mean growth (t DM/ha, rounded)", xaxis=dict(title="Year", dtick=1))
     return fig
 
 def seasonal_growth_by_year(t):
     """Notebook 01, cell 54: mean and median of each season per year."""
     fig = go.Figure()
     for c, colour in zip(SEASON_COLS, SEASON_COLOURS.values()):
-        fig.add_trace(go.Scatter(x=t["YEAR"], y=t[c], mode="lines+markers", name=f"{c} mean", line=dict(color=colour)))
-        fig.add_trace(go.Scatter(x=t["YEAR"], y=t[f"{c}_median"], mode="lines", name=f"{c} median", line=dict(color=colour, dash="dash")))
-    fig.update_layout(yaxis_title="kg DM/ha", height=720, margin=dict(l=0, r=0, t=10, b=0), hovermode="x unified", yaxis_hoverformat=",.0f",
+        fig.add_trace(go.Scatter(x=t["YEAR"], y=t[c], mode="lines+markers", name=f"{c} mean", line=dict(color=colour), hovertemplate=NUMBER))
+        fig.add_trace(go.Scatter(x=t["YEAR"], y=t[f"{c}_median"], mode="lines", name=f"{c} median", line=dict(color=colour, dash="dash"), hovertemplate=NUMBER))
+    fig.update_layout(yaxis_title="kg DM/ha", height=720, margin=dict(l=0, r=0, t=10, b=0), hovermode="x unified",
                       xaxis=dict(dtick=1, tickangle=-45), legend=dict(orientation="h", y=-0.1))
     return fig
 
 def sward_age(t):
     """Notebook 03, cell 28, panels 1 and 2."""
-    fig, axes = plt.subplots(2, 1, figsize=(16, 12))
-    rel    = t.dropna(subset=["mean_rel"])
-    labels = lambda d: [str(a) if a < 15 else "15+" for a in d["AGE_C"]]
-    ax = axes[0]
-    ax.bar(t["AGE_C"], t["mean"], yerr=t["ci"], capsize=3, color=MIST, edgecolor="black")
-    for x, m_, ci, n in zip(t["AGE_C"], t["mean"], t["ci"], t["n"]):
-        ax.text(x, m_ + ci + 150, f"n={n:.0f}", rotation=90, ha="center", va="bottom", fontsize=9)
-    ax.set_xticks(t["AGE_C"], labels(t))
-    ax.set_ylim(0, t["mean"].max() * 1.25)
-    ax.set_ylabel("Total_DM_S (kg DM/ha, mean +/- 95% CI)")
-    ax.set_title("Mean Total_DM_S by Sward Age", fontsize=15)
-    ax = axes[1]
-    ax.bar(rel["AGE_C"], rel["mean_rel"], yerr=rel["ci_rel"], capsize=3, edgecolor="black",
-           color=[TERRACOTTA if v < 0 else OLIVE for v in rel["mean_rel"]])
-    ax.axhline(0, color="black", lw=0.8)
-    ax.set_xticks(rel["AGE_C"], labels(rel))
-    ax.set_ylabel("Paddock minus farm-year mean (kg DM/ha)")
-    ax.set_title("Compared with Other Paddocks on the Same Farm, Same Year", fontsize=15)
-    for ax in axes:
-        ax.set_xlabel("Sward age (years since sowing)")
-    plt.tight_layout(h_pad=3)
-    return fig
+    ages  = lambda d: [str(a) if a < 15 else "15+" for a in d["AGE_C"]]
+    rel_t = t.dropna(subset=["mean_rel"])
+    raw = go.Figure(go.Bar(x=ages(t), y=t["mean"], marker=dict(color=MIST, line=dict(color="black", width=1)), text=[f"n={n:.0f}" for n in t["n"]],
+                           textposition="inside", insidetextanchor="start", error_y=dict(array=t["ci"], thickness=1.2),
+                           customdata=t[["ci", "n"]], hovertemplate="%{y:,.0f} kg DM/ha (+/- %{customdata[0]:,.0f})<br>n = %{customdata[1]:,.0f}<extra></extra>"))
+    raw.update_layout(title="Mean Total_DM_S by Sward Age", yaxis=dict(title="Total_DM_S (kg DM/ha, mean +/- 95% CI)", range=[0, t["mean"].max() * 1.25]))
+    rel = go.Figure(go.Bar(x=ages(rel_t), y=rel_t["mean_rel"], marker=dict(color=[TERRACOTTA if v < 0 else OLIVE for v in rel_t["mean_rel"]], line=dict(color="black", width=1)),
+                           error_y=dict(array=rel_t["ci_rel"], thickness=1.2), customdata=rel_t[["ci_rel"]],
+                           hovertemplate="%{y:+,.0f} kg DM/ha (+/- %{customdata[0]:,.0f})<extra></extra>"))
+    rel.update_layout(title="Compared with Other Paddocks on the Same Farm, Same Year", yaxis_title="Paddock minus farm-year mean (kg DM/ha)")
+    for fig in (raw, rel):
+        fig.update_layout(height=460, hovermode="x", margin=dict(l=0, r=0, t=50, b=0), xaxis=dict(title="Sward age (years since sowing)", type="category"),
+                          hoverlabel=dict(bgcolor="white", font_size=14, font_color="black"))
+    return raw, rel
 
 # =============================================================================
 # ARTICLES GRAPH

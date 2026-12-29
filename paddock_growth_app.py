@@ -7,7 +7,6 @@
 # =============================================================================
 import math
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -255,9 +254,8 @@ def chart(p, small):
     rec, level = records[records["PADDOCK"] == p], results.loc[p, "Earlier level %"]
     height = 220 if small else 330
     if view == "Seasonal growth":                                      # recorded years only: the new season is typed in as a whole
-        fig = plots.seasonal_growth(rec, list(range(df["YEAR"].min(), SEASON)), (6, 3.4) if small else (12, 4))
-        st.pyplot(fig, width="stretch")
-        plt.close(fig)
+        fig = plots.seasonal_growth(rec, list(range(df["YEAR"].min(), SEASON)), 280 if small else 400)
+        st.plotly_chart(fig, width="stretch", key=f"season_{p}", config={"displayModeBar": False})
     elif view == "Growth in kg":
         d = rec[["YEAR", "Grazing_Total", "Silage_Total"]].set_axis(["Year", "Grazed DM", "Silage"], axis=1)
         if p in typed:
