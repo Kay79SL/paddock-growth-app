@@ -14,7 +14,7 @@ CLAUDE        = "claude-opus-5-6"
 MAX_QUESTIONS = 10      # per visit, because all visitors use the same paid key
 FIRST_ASK = "Analyse these paddocks using the Teagasc articles. Which ones need attention, what could explain it, and what should the farmer check first?"
 
-RULES = """You help a grassland researcher in Ireland read the yield records of paddocks on one dairy farm. The farm is an invented example.
+RULES = """You help a grassland researcher in Ireland read the yield records of paddocks on one dairy farm.
 Use only two sources: the PADDOCK DATA and the ARTICLES given to you. The articles are all from Teagasc. Do not use other knowledge and do not make up numbers or references.
 - The status of each paddock (No decline, Watch, Decline) and all percentages are already calculated. Use them as they are, do not recalculate them.
 - The soil pH, P index and K index are in the data. Read them before you suggest checking the soil. Index 4 is the highest.
@@ -121,7 +121,8 @@ if ask:
     question = {"role": "user", "content": hide(ask)}
     # the first question is general, so there the paddocks alone choose the articles
     articles, links = find_articles("" if ask == FIRST_ASK else ask, data["details"])
-    system   = f"{RULES}\n\nPADDOCK DATA\n{data['text']}\n\nARTICLES\n{as_text(articles)}"
+    invented = "\nThe farm is an invented example." if data["farm"].startswith("Demo") else ""
+    system   = f"{RULES}{invented}\n\nPADDOCK DATA\n{data['text']}\n\nARTICLES\n{as_text(articles)}"
     messages = [{"role": t["role"], "content": t["content"]} for t in chat] + [question]
     answer   = ""
     place    = st.chat_message("assistant").empty()

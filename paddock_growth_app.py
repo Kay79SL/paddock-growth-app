@@ -3,7 +3,7 @@
 # Start on the PC: double-click start_app.bat, or in a terminal in this folder:
 #                  python -m streamlit run paddock_growth_app.py
 # common.py = settings and data, graph.py = articles graph, plots.py = all charts, pages = chatbot and map.
-# The farms are invented. The app only reads the data, it saves nothing.
+# The farms come from the private repo, or are invented when it is not connected. The app only reads the data, it saves nothing.
 # =============================================================================
 import math
 
@@ -14,7 +14,7 @@ import streamlit as st
 import plots
 from common import MIN_PADDOCKS, keep_values, load_data, load_study
 
-FIRST_FARM = "Demo 1"
+FIRST_FARM = "F040"
 DRAINAGE   = ["Well drained", "Moderately drained", "Poorly drained", "Unknown"]
 MIN_AGE    = 2          # swards are compared from age 2 (notebook 08)
 LOW        = 0.90       # low = 10% or more below the earlier level (notebook 08)
@@ -24,6 +24,7 @@ st.markdown("<style>.stMainBlockContainer{padding-top:2.5rem} [data-testid^=stNu
 keep_values()
 ss, side = st.session_state, st.sidebar
 df     = load_data()
+DEMO   = df["Farm_number"].str.startswith("Demo").all()                 # invented farms, when the private repo is not connected
 MODEL  = load_study("similar_paddocks_model.json")       # None when the private repo is not connected
 SEASON = int(df["YEAR"].max()) + 1                                     # the season to enter
 
@@ -145,7 +146,8 @@ for p in paddocks:
 results = pd.DataFrame(rows).set_index("Paddock").astype({f"Total DM {year}": float, "% of farm's mean": float, "Earlier level %": float})
 
 st.title("Paddock growth check")
-st.info("The farms on this page are invented, to show how the check works. No real farm is shown.")
+if DEMO:
+    st.info("The farms on this page are invented, to show how the check works. No real farm is shown.")
 if entered:
     st.markdown(f"Farm **{farm}**, season **{SEASON}**, with the numbers you entered.")
 elif in_mean:
