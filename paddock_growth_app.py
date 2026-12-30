@@ -29,6 +29,21 @@ MODEL  = load_study("similar_paddocks_model.json")       # None when the private
 SEASON = int(df["YEAR"].max()) + 1                                     # the season to enter
 
 # =============================================================================
+# LOW NEXT YEAR (decision tree)
+# =============================================================================
+# in 100 paddocks, how many were in the farm's bottom 25% the next year: last year up to 100%, above 100%, not known
+LOW_NEXT = {"up to 85": (57, 40, 55), "85 to 100": (39, 28, 36), "above 100": (29, 16, 18)}
+AVERAGE  = 29
+
+def low_next(g, year):
+    """% of the farm's mean this year and last year, and the number of the tree. None when this year is missing."""
+    if year not in g.index:
+        return None
+    this, last = g[year], g.get(year - 1)
+    group = LOW_NEXT["up to 85" if this <= 85 else "85 to 100" if this <= 100 else "above 100"]
+    return this, last, group[2 if last is None else 0 if last <= 100 else 1]
+
+# =============================================================================
 # DECLINE RULE (notebook 08)
 # =============================================================================
 def check(g, year):
@@ -56,7 +71,7 @@ def similar(g, sown, variety, drainage):
     eta = b["(Intercept)"] + b.get("DR" + drainage, 0) + variety_effect
     eta += sum(b[k] * (x[k] - MODEL["mu"][k]) / MODEL["sd"][k] for k in x)
     p = 1 / (1 + math.exp(-eta))
-    return "20 in 100" if p > MODEL["q"][3] else "7 in 100" if p > MODEL["q"][2] else "4 in 100"
+    return "20%" if p > MODEL["q"][3] else "7%" if p > MODEL["q"][2] else "4%"
 
 # =============================================================================
 # LEFT PANEL: FILTERS
@@ -140,6 +155,7 @@ for p in paddocks:
     status, level = check(g, year)
     growth[p] = g
     rows.append({"Paddock": p, "Variety": ss[f"in_variety_{p}"], "Status": status,
+                 "Low next year": f"{low_next(g, year)[2]}%" if low_next(g, year) else "-",
                  f"Total DM {year}": typed.get(p) if entered else now.loc[p, "Total_DM_S"],
                  "% of farm's mean": g.get(year), "Earlier level %": level,
                  "Similar paddocks declined": "-" if status in ("Decline", "No comparison") else similar(g, sown[p], ss[f"in_variety_{p}"], ss[f"in_drainage_{p}"])})
@@ -160,10 +176,13 @@ if not visible:
     st.stop()
 
 table = results.loc[visible]
-m = st.columns(4)
+share = lambda n: {"value": f"{n} of {len(table)}", "delta": f"{100 * n / len(table):.0f}%", "delta_color": "off", "delta_arrow": "off"}   # paddocks of this farm
+m = st.columns([1.5, 1, 1, 1, 1.2])
 m[0].metric(f"Farm's mean {year}", "-" if pd.isna(mean) else f"{mean:,.0f} kg")
 for box, status in zip(m[1:], ["No decline", "Watch", "Decline"]):
-    box.metric(status, (table["Status"] == status).sum())
+    box.metric(status, **share((table["Status"] == status).sum()))
+higher = [p for p in visible if low_next(growth[p], year) and low_next(growth[p], year)[2] > AVERAGE]
+m[4].metric("May be low next year", **share(len(higher)), help=f"Paddocks with a higher chance than average ({AVERAGE}%) of being in the farm's bottom 25% next year")
 
 # table with tick boxes
 st.caption("Tick the paddocks you want to ask the chatbot about.")
@@ -218,7 +237,7 @@ ALL  = "All paddocks"
 a, b = st.columns([1, 2], vertical_alignment="bottom")
 need = [i for i, s in enumerate(table["Status"], 1) if s in ("Decline", "Watch")]
 one  = a.selectbox("Show paddock", [ALL] + visible, index=need[0] if need else 1, key=f"one_{farm}")
-view = b.segmented_control("Chart", ["Against the farm", "Growth in kg", "Seasonal growth"], default="Against the farm") or "Against the farm"
+view = b.segmented_control("Chart", ["Against the farm", "Growth in kg", "Seasonal growth", "Next year"], default="Against the farm") or "Against the farm"
 
 def explain(p):
     """The result of one paddock in words."""
@@ -263,6 +282,16 @@ def chart(p, small):
         if p in typed:
             d.loc[len(df)] = [SEASON, ss[f"in_grazed_{p}"], ss[f"in_silage_{p}"] or 0]
         st.altair_chart(plots.growth_in_kg(d.astype({"Year": int}), height), width="stretch")
+    elif view == "Next year":
+        now_last = low_next(growth[p], year)
+        if now_last is None:
+            st.info(f"No comparison with the farm in {year}.")
+        elif small:
+            st.metric("Low next year", f"{now_last[2]}%")
+        else:
+            st.write(f"**{len(higher)} of the {len(table)}** paddocks shown have a higher chance than average ({AVERAGE}%) of being in the farm's bottom 25% next year"
+                     + (f": **{', '.join(map(str, higher))}**." if higher else ".") + f" For paddock {p} the chance is **{now_last[2]}%**.")
+            st.plotly_chart(plots.low_next_tree(now_last[0], now_last[1], LOW_NEXT), width="stretch", config={"displayModeBar": False})
     elif growth[p].empty:
         st.info("No years to compare yet on this sowing.")
     else:
@@ -286,7 +315,18 @@ else:
     chart(one, small=False)
 st.caption({"Against the farm": "Dashed line: its earlier level. Shaded: 10% or more below it.",
             "Growth in kg": "A paddock with more than one sowing: only the last sowing is used in the comparison.",
+            "Next year": "Decision tree from 5,505 paddock-years on 93 farms. A rough guide, not a forecast for this paddock.",
             "Seasonal growth": "Olive: spring. Blue: mid-season. Orange: autumn. Bands: reseeding years. From notebook 02, section 3.5."}[view])
+
+if "W_mid_wet_dry_class" not in records:                                # the invented demo farms have no weather class
+    records = records.assign(W_mid_wet_dry_class=None)
+st.subheader(f"Farm {farm} in dry, normal and wet summers")
+summer = records[(records["age"] >= 1) & (records["N"] >= MIN_PADDOCKS)].groupby("YEAR").agg(dm=("FARM_MEAN", "first"), summer=("W_mid_wet_dry_class", "first")).dropna().reset_index()
+if summer.empty:
+    st.info(f"No year with at least {MIN_PADDOCKS} paddocks and a weather class.")
+else:
+    st.plotly_chart(plots.summers(summer), width="stretch", config={"displayModeBar": False})
+    st.caption("From the farm's own records, not a prediction. Dot: one year. Other things also change between years, such as the paddocks measured.")
 
 with st.expander("How it works"):
     st.markdown(f"""
@@ -294,7 +334,9 @@ with st.expander("How it works"):
 - **Earlier level:** the mean of the earlier years on the same sowing, from age 2.
 - **Watch:** at least 10% below the earlier level in the last year. One low year is not a decline yet.
 - **Decline:** at least 10% below the earlier level two years in a row. This is the rule in notebook 08, which also leaves out paddocks with a missing year just before the two low years. The app shows them.
-- **Similar paddocks declined:** from 2,788 paddock-years on 79 farms, grouped by earlier level, recent changes, sward age, drainage and variety. The average is 8 in 100. It is a rough guide, not a forecast for this paddock.
+- **Similar paddocks declined:** from 2,788 paddock-years on 79 farms, grouped by earlier level, recent changes, sward age, drainage and variety. The average is 8%. It is a rough guide, not a forecast for this paddock.
+- **Low next year:** the chance of being in the farm's bottom 25% next year. A decision tree with two questions, this year's and last year's % of the farm's mean, from 5,505 paddock-years on 93 farms (from age 2). The average is {AVERAGE}%, and "higher chance" means above it. For farms with fewer than 8 paddocks the real numbers were a little higher (33 to 36%). It is a rough guide, not a forecast.
+- **Dry, normal and wet summers:** the farm's mean total DM in its own recorded years, by mid-season weather (11 April to 6 August). It is not a prediction.
 - Soil pH, P, K and weather are not asked for, because they had no clear link with decline.
 - **Chatbot:** the data of the ticked paddocks and the matching article summaries go to Claude (Anthropic). It never gets the farm or paddock IDs.
 - Nothing you type is saved. It is gone when the app is closed or the page is reloaded.

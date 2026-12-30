@@ -14,7 +14,7 @@ SEASON_COLS   = ["Spring_total", "Mid_total", "Aut_total"]
 STUDY_FILES   = "https://api.github.com/repos/Kay79SL/paddock-growth-data/contents/"      # private repo
 COLUMNS       = ["Farm_number", "PADDOCK", "YEAR", "REGION", "VARIETY", "DRAINAGE", "YEAR_SOW", "age", "Total_DM_S",
                  "Grazing_Total", "Silage_Total", "SOILPH", "P_INDEX", "K_INDEX", "SOWING_TYPE", "SOWING_RATE",
-                 "W_spring_water_balance_mm"] + SEASON_COLS
+                 "W_spring_water_balance_mm", "W_mid_wet_dry_class"] + SEASON_COLS
 MIN_PADDOCKS  = 4       # paddocks a farm needs in a year for the farm's mean (notebook 08)
 MIN_FARMS     = 5       # a region value needs at least this many farms (notebook 07)
 

@@ -24,6 +24,54 @@ MIST, OLIVE, TERRACOTTA  = "#B9CAD4", "#A8AB6E", "#C0705A"
 STATUS_COLOURS = {"No decline": "#2d7a43", "Watch": "#c77700", "Decline": "#c8321f", "Too few years": "#7a857d", "No comparison": "#7a857d"}
 
 # =============================================================================
+# NEXT YEAR AND SUMMERS
+# =============================================================================
+def low_next_tree(this, last, rates):
+    """New for the app: the decision tree of "Low next year". The path of this paddock is green."""
+    split  = list(rates)                                                # up to 85, 85 to 100, above 100
+    mine   = 0 if this <= 85 else 1 if this <= 100 else 2
+    branch = None if last is None else 0 if last <= 100 else 1
+    fig, green, grey = go.Figure(), STATUS_COLOURS["No decline"], "#c9d3c4"
+    def line(x0, y0, x1, y1, on):
+        fig.add_trace(go.Scatter(x=[x0, x1], y=[y0, y1], mode="lines", line=dict(color=green if on else grey, width=4 if on else 1.5), hoverinfo="skip"))
+    def box(x, y, text, on):
+        fig.add_annotation(x=x, y=y, text=text, showarrow=False, bgcolor="white", bordercolor=green if on else grey, borderwidth=2 if on else 1, borderpad=6,
+                           font=dict(size=13, color="black" if on else "gray"))
+    leaves = []
+    for i, name in enumerate(split):
+        y = 4 - 2 * i
+        line(0, 2, 1, y, i == mine)
+        for j, side in enumerate(["up to 100%", "above 100%"]):
+            on = i == mine and j == branch
+            line(1, y, 2, y + 0.5 - j, on)
+            leaves.append((2, y + 0.5 - j, f"last year {side}:  <b>{rates[name][j]}%</b>", on))
+    box(0, 2, f"<b>This year: {this:.0f}%</b><br>of the farm's mean", True)
+    for i, name in enumerate(split):
+        extra = f"<br><b>{rates[name][2]}%</b> (last year not known)" if i == mine and branch is None else ""
+        box(1, 4 - 2 * i, f"this year {name}%{extra}", i == mine)
+    for leaf in leaves:
+        box(*leaf)
+    fig.update_layout(height=400, margin=dict(l=0, r=0, t=10, b=0), showlegend=False, plot_bgcolor="white",
+                      xaxis=dict(visible=False, range=[-0.35, 2.45], fixedrange=True), yaxis=dict(visible=False, range=[-1, 5], fixedrange=True))
+    return fig
+
+def summers(t):
+    """New for the app: farm's mean total DM in dry, normal and wet mid-seasons. Bar = mean of the years, dot = one year."""
+    colours = {"dry": "#DE9A6E", "normal": "#A8AB6E", "wet": "#7F9DB5"}
+    fig = go.Figure()
+    for name, colour in colours.items():
+        part = t[t["summer"] == name]
+        if len(part):
+            fig.add_trace(go.Bar(x=[name], y=[part["dm"].mean()], marker_color=colour, opacity=0.55, width=0.6, hovertemplate=NUMBER,
+                                 text=f"{part['dm'].mean():,.0f} kg<br>{len(part)} year{'s' if len(part) > 1 else ''}", textposition="inside", insidetextanchor="start", textfont=dict(color="black", size=13)))
+            fig.add_trace(go.Scatter(x=[name] * len(part), y=part["dm"], mode="markers+text", marker=dict(color=colour, size=11, line=dict(color="black", width=1)),
+                                     text=part["YEAR"].astype(str), textposition="middle right", customdata=part[["YEAR"]],
+                                     hovertemplate="%{customdata[0]}: %{y:,.0f}<extra></extra>"))
+    fig.update_layout(height=380, margin=dict(l=0, r=0, t=10, b=0), showlegend=False, yaxis_title="Farm's mean total DM (kg DM/ha)",
+                      xaxis=dict(title="Mid-season weather (11 April to 6 August)", categoryorder="array", categoryarray=list(colours)))
+    return fig
+
+# =============================================================================
 # ONE PADDOCK
 # =============================================================================
 def against_farm(g, level, status, height=330):
