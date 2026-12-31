@@ -19,10 +19,11 @@ from plotly.subplots import make_subplots
 from common import BOUNDARY_PATH, MIN_FARMS, SEASON_COLS
 
 NUMBER         = "%{y:,.0f}<extra></extra>"      # hover: the line of the legend and the number, no name
-SEASON_COLOURS = {"Spring": "#A8AB6E", "Mid-season": "#7F9DB5", "Autumn": "#DE9A6E"}
-COLOUR_FULL, COLOUR_OVER = "#C0705A", "#A58A9A"
-OLIVE, TERRACOTTA = "#A8AB6E", "#C0705A"
-STATUS_COLOURS = {"No decline": "#2d7a43", "Watch": "#c77700", "Decline": "#c8321f", "Too few years": "#7a857d", "No comparison": "#7a857d"}
+BROWN, SAND, LIGHT_TEAL, TEAL = "#BF812D", "#DFC27D", "#5AB2A8", "#01665E"      # earth colours, the same in all charts
+EARTH          = [[p, to_hex(plt.cm.BrBG(0.1 + 0.8 * p))] for p in np.linspace(0, 1, 11)]      # brown = low, white = middle, teal = high
+SEASON_COLOURS = {"Spring": LIGHT_TEAL, "Mid-season": TEAL, "Autumn": BROWN}
+COLOUR_FULL, COLOUR_OVER = "#8C510A", "#A6813F"
+STATUS_COLOURS = {"No decline": TEAL, "Watch": "#c77700", "Decline": "#c8321f", "Too few years": "#7a857d", "No comparison": "#7a857d"}
 
 # =============================================================================
 # NEXT YEAR AND SUMMERS
@@ -58,7 +59,7 @@ def low_next_tree(this, last, rates):
 
 def summers(t):
     """New for the app: farm's mean total DM in dry, normal and wet mid-seasons. Bar = mean of the years, dot = one year."""
-    colours = {"dry": "#DE9A6E", "normal": "#A8AB6E", "wet": "#7F9DB5"}
+    colours = {"dry": BROWN, "normal": SAND, "wet": LIGHT_TEAL}
     fig = go.Figure()
     for name, colour in colours.items():
         part = t[t["summer"] == name]
@@ -100,7 +101,7 @@ def growth_in_kg(d, height=330):
     d["Order"] = (d["Part"] == "Silage").astype(int)
     return alt.Chart(d).mark_bar().encode(
         x=alt.X("Year:O", title=None, axis=alt.Axis(labelAngle=0, labelOverlap=True)), y=alt.Y("kg DM/ha:Q", title="Total DM, kg DM/ha"), order="Order:Q",
-        color=alt.Color("Part:N", scale=alt.Scale(domain=["Grazed DM", "Silage"], range=["#2d7a43", "#e0a030"]), legend=alt.Legend(orient="top", title=None)),
+        color=alt.Color("Part:N", scale=alt.Scale(domain=["Grazed DM", "Silage"], range=[TEAL, SAND]), legend=alt.Legend(orient="top", title=None)),
         tooltip=["Year:O", "Part:N", alt.Tooltip("kg DM/ha:Q", format=",.0f")]).properties(height=height)
 
 def seasonal_growth(rec, years, height=400):
@@ -160,8 +161,8 @@ def region_map(t, counties, chosen):
         label = f"<b>{place}</b>" if pd.isna(t.loc[place, "farms"]) else f"<b>{place}</b><br>{t.loc[place, 'Total_DM_S']:,.0f} ({t.loc[place, 'Total_DM_S'] - all_mean:+,.0f})"
         fig.add_annotation(x=x, y=y, text=label, showarrow=False, font=dict(size=12, color="black"), bgcolor="rgba(255,255,255,0.75)", borderpad=2)
     fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", showlegend=False, marker=dict(
-        color=[0], cmin=-limit, cmax=limit, colorscale=[[p, to_hex(plt.cm.BrBG(0.1 + 0.8 * p))] for p in np.linspace(0, 1, 11)], showscale=True,
-        colorbar=dict(title="kg DM/ha against all regions", orientation="h", y=-0.1, thickness=14, len=0.8, tickformat="+,"))))
+        color=[0], cmin=-limit, cmax=limit, colorscale=EARTH, showscale=True,
+        colorbar=dict(title="kg DM/ha against all regions", orientation="h", y=-0.1, thickness=14, len=0.8, tickformat="+,", tickvals=[-limit, 0, limit]))))
     (x0, y0), (x1, y1) = np.vstack(inside).min(axis=0) - 0.15, np.vstack(inside).max(axis=0) + 0.15
     fig.update_xaxes(visible=False, range=[x0, x1])
     fig.update_yaxes(visible=False, range=[y0, y1], scaleanchor="x", scaleratio=1 / np.cos(np.radians(53.5)))
@@ -169,28 +170,29 @@ def region_map(t, counties, chosen):
     return fig
 
 def region_by_year(t, chosen):
-    """New for the app: a table of colours, one row per region and one column per year."""
+    """New for the app: a table of colours, one row per region and one column per year. White = the mean of all regions."""
     grid  = t.pivot(index="REGION", columns="YEAR", values="Total_DM_S") / 1000
     order = grid.drop(index="All regions").mean(axis=1).sort_values().index.tolist() + ["All regions"]
     grid  = grid.loc[order]
     names = [f"<b>{r}</b>" if r in (chosen, "All regions") else r for r in order]
-    fig = go.Figure(go.Heatmap(z=grid, x=grid.columns.astype(str), y=names, colorscale="YlGn", zmin=11, zmax=18, xgap=3, ygap=3, texttemplate="%{z:.1f}",
+    middle = grid.loc["All regions"].mean()
+    fig = go.Figure(go.Heatmap(z=grid, x=grid.columns.astype(str), y=names, colorscale=EARTH, zmin=middle - 4, zmax=middle + 4, xgap=3, ygap=3, texttemplate="%{z:.1f}",
                                textfont=dict(size=14), hovertemplate="%{y}, %{x}: %{z:.1f}<extra></extra>", hoverongaps=False,
                                colorbar=dict(title="t DM/ha", thickness=14)))
     fig.update_layout(height=430, margin=dict(l=0, r=0, t=10, b=0), plot_bgcolor="#F1F1EE", xaxis=dict(type="category", showgrid=False), yaxis=dict(showgrid=False))
     return fig
 
 def seasonal_growth_by_year(t):
-    """New for the app: each season above or below its own mean of all years. Pale = below."""
+    """New for the app: each season above or below its own mean of all years. Teal = above, brown = below."""
     season = t.set_index("YEAR")[SEASON_COLS]
     mean   = season.loc["All years"]
     season = season.drop(index="All years")
     change = season - mean
     limit  = 1.35 * np.nanmax(np.abs(change.to_numpy()))                # the same scale for the three seasons
     fig    = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.07, subplot_titles=[f"<b>{c}</b>, mean {mean[c]:,.0f} kg DM/ha" for c in SEASON_COLS])
-    for i, (c, colour) in enumerate(zip(SEASON_COLS, SEASON_COLOURS.values()), 1):
+    for i, c in enumerate(SEASON_COLS, 1):
         fig.add_trace(go.Bar(x=change.index.astype(str), y=change[c], text=[f"{v:+,.0f}" if pd.notna(v) else "" for v in change[c]], textposition="outside", constraintext="none", textfont=dict(size=10), cliponaxis=False,
-                             marker=dict(color=colour, opacity=[0.45 if v < 0 else 1 for v in change[c]], line=dict(color=colour, width=1.5)),
+                             marker=dict(color=[BROWN if v < 0 else LIGHT_TEAL for v in change[c]]),
                              customdata=season[c], hovertemplate="%{customdata:,.0f} kg DM/ha<extra></extra>"), row=i, col=1)
         fig.add_hline(y=0, line=dict(color="black", width=1), row=i, col=1)
     fig.update_yaxes(range=[-limit, limit], tickformat="+,", dtick=1000, zeroline=False)
@@ -204,7 +206,7 @@ def sward_age(t):
     """Notebook 03, cell 28, panel 2."""
     ages  = lambda d: [str(a) if a < 15 else "15+" for a in d["AGE_C"]]
     rel_t = t.dropna(subset=["mean_rel"])
-    rel = go.Figure(go.Bar(x=ages(rel_t), y=rel_t["mean_rel"], marker=dict(color=[TERRACOTTA if v < 0 else OLIVE for v in rel_t["mean_rel"]], line=dict(color="black", width=1)),
+    rel = go.Figure(go.Bar(x=ages(rel_t), y=rel_t["mean_rel"], marker=dict(color=[BROWN if v < 0 else LIGHT_TEAL for v in rel_t["mean_rel"]], line=dict(color="black", width=1)),
                            error_y=dict(array=rel_t["ci_rel"], thickness=1.2), customdata=rel_t[["ci_rel"]],
                            hovertemplate="%{y:+,.0f} kg DM/ha (+/- %{customdata[0]:,.0f})<extra></extra>"))
     rel.update_layout(title="Compared with Other Paddocks on the Same Farm, Same Year", yaxis_title="Paddock minus farm-year mean (kg DM/ha)")
@@ -224,7 +226,7 @@ def articles_used(links, height):
     lines = {((a, r[a]), (b, r[b])) for r in links.to_dict("records") for a, b in [("detail", "topic"), ("topic", "article")]}
     for a, b in sorted(lines):
         fig.add_trace(go.Scatter(x=[place[a][0], place[b][0]], y=[place[a][1], place[b][1]], mode="lines", line=dict(color="#c9d3c4", width=1.5), hoverinfo="skip"))
-    for col, colour, side in [("detail", "#c77700", "middle left"), ("topic", "#2d7a43", "top center"), ("article", "#7F9DB5", "middle right")]:
+    for col, colour, side in [("detail", BROWN, "middle left"), ("topic", TEAL, "top center"), ("article", LIGHT_TEAL, "middle right")]:
         points = [(name, xy) for (c, name), xy in place.items() if c == col]
         fig.add_trace(go.Scatter(x=[xy[0] for _, xy in points], y=[xy[1] for _, xy in points], text=[name for name, _ in points], textposition=side,
                                  mode="markers+text", marker=dict(size=13, color=colour), hoverinfo="text"))

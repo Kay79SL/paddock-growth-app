@@ -316,7 +316,7 @@ else:
 st.caption({"Against the farm": "Dashed line: its earlier level. Shaded: 10% or more below it.",
             "Growth in kg": "A paddock with more than one sowing: only the last sowing is used in the comparison.",
             "Next year": "Decision tree from 5,505 paddock-years on 93 farms. A rough guide, not a forecast for this paddock.",
-            "Seasonal growth": "Olive: spring. Blue: mid-season. Orange: autumn. Bands: reseeding years. From notebook 02, section 3.5."}[view])
+            "Seasonal growth": "Light teal: spring. Dark teal: mid-season. Brown: autumn. Bands: reseeding years. From notebook 02, section 3.5."}[view])
 
 if "W_mid_wet_dry_class" not in records:                                # the invented demo farms have no weather class
     records = records.assign(W_mid_wet_dry_class=None)

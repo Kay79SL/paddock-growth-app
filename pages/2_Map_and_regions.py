@@ -43,10 +43,10 @@ with left:
 with right:
     st.subheader("Seasonal growth by year")
     st.plotly_chart(plots.seasonal_growth_by_year(by_year[by_year["REGION"] == region]), width="stretch", config={"displayModeBar": False})
-    st.caption(f"{region}. Each season against its own mean of all years. Pale: below the mean. Move the mouse over a bar to see the kg.")
+    st.caption(f"{region}. Each season against its own mean of all years. Teal: above the mean. Brown: below. Move the mouse over a bar to see the kg.")
 st.subheader("Mean grass growth per region")
 st.plotly_chart(plots.region_by_year(years, region), width="stretch", config={"displayModeBar": False})
-st.caption(f"Blank where fewer than {MIN_FARMS} farms. Regions with the highest mean are at the top. Same numbers as notebook 07, section 3.")
+st.caption(f"Teal: above the mean of all regions. Brown: below. Blank where fewer than {MIN_FARMS} farms. Regions with the highest mean are at the top. Same numbers as notebook 07, section 3.")
 st.subheader(f"Sward age, {region}")
 st.plotly_chart(plots.sward_age(by_age[by_age["REGION"] == region]), width="stretch", config={"displayModeBar": False})
 st.caption("All years. Age 0 is the sowing year. From notebook 03, section 9.1.")
