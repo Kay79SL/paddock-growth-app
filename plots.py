@@ -14,6 +14,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from matplotlib.colors import to_hex
+from plotly.subplots import make_subplots
 
 from common import BOUNDARY_PATH, MIN_FARMS, SEASON_COLS
 
@@ -180,13 +181,23 @@ def region_by_year(t, chosen):
     return fig
 
 def seasonal_growth_by_year(t):
-    """Notebook 01, cell 54: mean and median of each season per year."""
-    fig = go.Figure()
-    for c, colour in zip(SEASON_COLS, SEASON_COLOURS.values()):
-        fig.add_trace(go.Scatter(x=t["YEAR"], y=t[c], mode="lines+markers", name=f"{c} mean", line=dict(color=colour), hovertemplate=NUMBER))
-        fig.add_trace(go.Scatter(x=t["YEAR"], y=t[f"{c}_median"], mode="lines", name=f"{c} median", line=dict(color=colour, dash="dash"), hovertemplate=NUMBER))
-    fig.update_layout(yaxis_title="kg DM/ha", height=720, margin=dict(l=0, r=0, t=10, b=0), hovermode="x unified",
-                      xaxis=dict(dtick=1, tickangle=-45), legend=dict(orientation="h", y=-0.1))
+    """New for the app: each season above or below its own mean of all years. Pale = below."""
+    season = t.set_index("YEAR")[SEASON_COLS]
+    mean   = season.loc["All years"]
+    season = season.drop(index="All years")
+    change = season - mean
+    limit  = 1.35 * np.nanmax(np.abs(change.to_numpy()))                # the same scale for the three seasons
+    fig    = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.07, subplot_titles=[f"<b>{c}</b>, mean {mean[c]:,.0f} kg DM/ha" for c in SEASON_COLS])
+    for i, (c, colour) in enumerate(zip(SEASON_COLS, SEASON_COLOURS.values()), 1):
+        fig.add_trace(go.Bar(x=change.index.astype(str), y=change[c], text=[f"{v:+,.0f}" if pd.notna(v) else "" for v in change[c]], textposition="outside", constraintext="none", textfont=dict(size=10), cliponaxis=False,
+                             marker=dict(color=colour, opacity=[0.45 if v < 0 else 1 for v in change[c]], line=dict(color=colour, width=1.5)),
+                             customdata=season[c], hovertemplate="%{customdata:,.0f} kg DM/ha<extra></extra>"), row=i, col=1)
+        fig.add_hline(y=0, line=dict(color="black", width=1), row=i, col=1)
+    fig.update_yaxes(range=[-limit, limit], tickformat="+,", dtick=1000, zeroline=False)
+    fig.update_yaxes(title="kg DM/ha against the mean of the season", row=2, col=1)
+    fig.update_xaxes(type="category", tickangle=-45, showgrid=False)
+    fig.update_annotations(x=0, xanchor="left", font_size=14)
+    fig.update_layout(height=640, margin=dict(l=0, r=0, t=30, b=0), showlegend=False, bargap=0.3, hoverlabel=dict(bgcolor="white", font_size=14, font_color="black"))
     return fig
 
 def sward_age(t):

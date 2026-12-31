@@ -42,8 +42,8 @@ with left:
     st.caption(f"Move the mouse over a region to see its numbers. Grey: fewer than {MIN_FARMS} farms. White: no data or another region. The number in brackets is the difference from the mean of all regions.")
 with right:
     st.subheader("Seasonal growth by year")
-    st.plotly_chart(plots.seasonal_growth_by_year(years[years["REGION"] == region]), width="stretch", config={"displayModeBar": False})
-    st.caption(f"{region}, all years. From notebook 01, section 6.")
+    st.plotly_chart(plots.seasonal_growth_by_year(by_year[by_year["REGION"] == region]), width="stretch", config={"displayModeBar": False})
+    st.caption(f"{region}. Each season against its own mean of all years. Pale: below the mean. Move the mouse over a bar to see the kg.")
 st.subheader("Mean grass growth per region")
 st.plotly_chart(plots.region_by_year(years, region), width="stretch", config={"displayModeBar": False})
 st.caption(f"Blank where fewer than {MIN_FARMS} farms. Regions with the highest mean are at the top. Same numbers as notebook 07, section 3.")
