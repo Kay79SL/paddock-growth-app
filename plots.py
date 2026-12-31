@@ -20,7 +20,7 @@ from common import BOUNDARY_PATH, MIN_FARMS, SEASON_COLS
 NUMBER         = "%{y:,.0f}<extra></extra>"      # hover: the line of the legend and the number, no name
 SEASON_COLOURS = {"Spring": "#A8AB6E", "Mid-season": "#7F9DB5", "Autumn": "#DE9A6E"}
 COLOUR_FULL, COLOUR_OVER = "#C0705A", "#A58A9A"
-MIST, OLIVE, TERRACOTTA  = "#B9CAD4", "#A8AB6E", "#C0705A"
+OLIVE, TERRACOTTA = "#A8AB6E", "#C0705A"
 STATUS_COLOURS = {"No decline": "#2d7a43", "Watch": "#c77700", "Decline": "#c8321f", "Too few years": "#7a857d", "No comparison": "#7a857d"}
 
 # =============================================================================
@@ -131,51 +131,52 @@ def load_counties():
     return {f["properties"]["county"]: [np.array(polygon[0][::4] + [polygon[0][-1]]) for polygon in f["geometry"]["coordinates"]]
             for f in boundaries["features"]}
 
+LABEL_COUNTY = {"North-west": "Donegal", "West": "Galway", "Midlands": "Laois", "East and North-east": "Meath",
+                "Mid-west": "Limerick", "South-east": "Wexford", "South-west": "Cork"}      # county that carries the name of the region
+
 def region_map(t, counties, chosen):
-    """Notebook 01, cell 70 (left map), by region. counties = region of each county. The map zooms in on the chosen region."""
-    t = t.set_index("REGION")
-    low, high = 10000, 17000                                            # the same colours in every year
-    fig, places, inside = go.Figure(), {}, []
+    """New for the app: each region's mean against the mean of all regions. Green-blue = above, brown = below."""
+    t     = t.set_index("REGION")
+    all_mean, limit = t.loc["All regions", "Total_DM_S"], 2000          # the same colours in every year
+    fig, centres, inside = go.Figure(), {}, []
     for county, rings in load_counties().items():
         place = counties.get(county)
         if place is None or chosen not in ("All regions", place):
             colour, hover = "whitesmoke", f"<b>{county}</b><br>no data in this selection"
         else:
             inside += rings
-            places.setdefault(place, []).append(max(rings, key=len).mean(axis=0))
+            if county == LABEL_COUNTY[place]:
+                centres[place] = max(rings, key=len).mean(axis=0)
             colour, hover = "#D9D9D3", f"<b>{place}</b><br>fewer than {MIN_FARMS} farms"
             if pd.notna(t.loc[place, "farms"]):
                 mean   = t.loc[place, "Total_DM_S"]
-                colour = to_hex(plt.cm.YlGn((mean - low) / (high - low)))
-                hover  = f"<b>{place}</b><br>{mean:,.0f} kg DM/ha<br>Farms: {t.loc[place, 'farms']:.0f}"
+                colour = to_hex(plt.cm.BrBG(0.5 + 0.4 * np.clip((mean - all_mean) / limit, -1, 1)))
+                hover  = f"<b>{place}</b><br>{mean:,.0f} kg DM/ha<br>{mean - all_mean:+,.0f} against all regions<br>Farms: {t.loc[place, 'farms']:.0f}"
         outline = np.vstack([np.vstack([ring, [np.nan, np.nan]]) for ring in rings])                # nan = gap between islands
-        fig.add_trace(go.Scatter(x=outline[:, 0], y=outline[:, 1], mode="lines", line=dict(color="grey", width=0.7), fill="toself",
+        fig.add_trace(go.Scatter(x=outline[:, 0], y=outline[:, 1], mode="lines", line=dict(color="white", width=1), fill="toself",
                                  fillcolor=colour, hoveron="fills", hoverinfo="text", text=hover, showlegend=False))
-    for place, centres in places.items():
-        x, y  = np.mean(centres, axis=0)
-        label = place if pd.isna(t.loc[place, "farms"]) else f"{place}<br>{t.loc[place, 'Total_DM_S']:,.0f}<br>({t.loc[place, 'farms']:.0f} farms)"
-        fig.add_annotation(x=x, y=y, text=label, showarrow=False, font=dict(size=11, color="black"))
-    # colour bar
+    for place, (x, y) in centres.items():
+        label = f"<b>{place}</b>" if pd.isna(t.loc[place, "farms"]) else f"<b>{place}</b><br>{t.loc[place, 'Total_DM_S']:,.0f} ({t.loc[place, 'Total_DM_S'] - all_mean:+,.0f})"
+        fig.add_annotation(x=x, y=y, text=label, showarrow=False, font=dict(size=12, color="black"), bgcolor="rgba(255,255,255,0.75)", borderpad=2)
     fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", showlegend=False, marker=dict(
-        color=[low], cmin=low, cmax=high, colorscale="YlGn", showscale=True,
-        colorbar=dict(title="Mean Total_DM_S (kg DM/ha)", orientation="h", y=-0.1, thickness=14, len=0.8, tickformat=","))))
+        color=[0], cmin=-limit, cmax=limit, colorscale=[[p, to_hex(plt.cm.BrBG(0.1 + 0.8 * p))] for p in np.linspace(0, 1, 11)], showscale=True,
+        colorbar=dict(title="kg DM/ha against all regions", orientation="h", y=-0.1, thickness=14, len=0.8, tickformat="+,"))))
     (x0, y0), (x1, y1) = np.vstack(inside).min(axis=0) - 0.15, np.vstack(inside).max(axis=0) + 0.15
     fig.update_xaxes(visible=False, range=[x0, x1])
     fig.update_yaxes(visible=False, range=[y0, y1], scaleanchor="x", scaleratio=1 / np.cos(np.radians(53.5)))
-    fig.update_layout(height=720, margin=dict(l=0, r=0, t=10, b=0), dragmode=False, hoverlabel=dict(bgcolor="white", font_size=14, font_color="black"))
+    fig.update_layout(height=640, margin=dict(l=0, r=0, t=10, b=0), dragmode=False, hoverlabel=dict(bgcolor="white", font_size=14, font_color="black"))
     return fig
 
 def region_by_year(t, chosen):
-    """Notebook 07, cells 6 and 9: mean growth per region and year. The other regions are paler when one is chosen."""
-    fig = go.Figure()
-    for i, (region, part) in enumerate(t.groupby("REGION")):
-        total = region == "All regions"
-        pale  = chosen != "All regions" and region not in (chosen, "All regions")
-        fig.add_trace(go.Scatter(x=part["YEAR"].astype(int), y=part["Total_DM_S"] / 1000, mode="lines+markers", name=region, opacity=0.2 if pale else 1,
-                                   line=dict(color="black" if total else to_hex(plt.cm.tab10(i)), width=4 if total else 2),
-                                   hovertemplate="%{y:.1f}<extra></extra>"))
-    fig.update_layout(height=480, margin=dict(l=0, r=0, t=10, b=0), hovermode="x unified", legend=dict(orientation="h", y=-0.15),
-                        yaxis_title="Mean growth (t DM/ha, rounded)", xaxis=dict(title="Year", dtick=1))
+    """New for the app: a table of colours, one row per region and one column per year."""
+    grid  = t.pivot(index="REGION", columns="YEAR", values="Total_DM_S") / 1000
+    order = grid.drop(index="All regions").mean(axis=1).sort_values().index.tolist() + ["All regions"]
+    grid  = grid.loc[order]
+    names = [f"<b>{r}</b>" if r in (chosen, "All regions") else r for r in order]
+    fig = go.Figure(go.Heatmap(z=grid, x=grid.columns.astype(str), y=names, colorscale="YlGn", zmin=11, zmax=18, xgap=3, ygap=3, texttemplate="%{z:.1f}",
+                               textfont=dict(size=14), hovertemplate="%{y}, %{x}: %{z:.1f}<extra></extra>", hoverongaps=False,
+                               colorbar=dict(title="t DM/ha", thickness=14)))
+    fig.update_layout(height=430, margin=dict(l=0, r=0, t=10, b=0), plot_bgcolor="#F1F1EE", xaxis=dict(type="category", showgrid=False), yaxis=dict(showgrid=False))
     return fig
 
 def seasonal_growth_by_year(t):
@@ -189,21 +190,16 @@ def seasonal_growth_by_year(t):
     return fig
 
 def sward_age(t):
-    """Notebook 03, cell 28, panels 1 and 2."""
+    """Notebook 03, cell 28, panel 2."""
     ages  = lambda d: [str(a) if a < 15 else "15+" for a in d["AGE_C"]]
     rel_t = t.dropna(subset=["mean_rel"])
-    raw = go.Figure(go.Bar(x=ages(t), y=t["mean"], marker=dict(color=MIST, line=dict(color="black", width=1)), text=[f"n={n:.0f}" for n in t["n"]],
-                           textposition="inside", insidetextanchor="start", error_y=dict(array=t["ci"], thickness=1.2),
-                           customdata=t[["ci", "n"]], hovertemplate="%{y:,.0f} kg DM/ha (+/- %{customdata[0]:,.0f})<br>n = %{customdata[1]:,.0f}<extra></extra>"))
-    raw.update_layout(title="Mean Total_DM_S by Sward Age", yaxis=dict(title="Total_DM_S (kg DM/ha, mean +/- 95% CI)", range=[0, t["mean"].max() * 1.25]))
     rel = go.Figure(go.Bar(x=ages(rel_t), y=rel_t["mean_rel"], marker=dict(color=[TERRACOTTA if v < 0 else OLIVE for v in rel_t["mean_rel"]], line=dict(color="black", width=1)),
                            error_y=dict(array=rel_t["ci_rel"], thickness=1.2), customdata=rel_t[["ci_rel"]],
                            hovertemplate="%{y:+,.0f} kg DM/ha (+/- %{customdata[0]:,.0f})<extra></extra>"))
     rel.update_layout(title="Compared with Other Paddocks on the Same Farm, Same Year", yaxis_title="Paddock minus farm-year mean (kg DM/ha)")
-    for fig in (raw, rel):
-        fig.update_layout(height=460, hovermode="x", margin=dict(l=0, r=0, t=50, b=0), xaxis=dict(title="Sward age (years since sowing)", type="category"),
-                          hoverlabel=dict(bgcolor="white", font_size=14, font_color="black"))
-    return raw, rel
+    rel.update_layout(height=460, hovermode="x", margin=dict(l=0, r=0, t=50, b=0), xaxis=dict(title="Sward age (years since sowing)", type="category"),
+                      hoverlabel=dict(bgcolor="white", font_size=14, font_color="black"))
+    return rel
 
 # =============================================================================
 # ARTICLES GRAPH
