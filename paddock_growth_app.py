@@ -16,6 +16,7 @@ from common import MIN_PADDOCKS, SEASON_COLS, keep_values, load_data, load_study
 
 FIRST_FARM = "F040"
 DRAINAGE   = ["Well drained", "Moderately drained", "Poorly drained", "Unknown"]
+ALL        = "All paddocks"
 MIN_AGE    = 2          # swards are compared from age 2 (notebook 08)
 LOW        = 0.90       # low = 10% or more below the earlier level (notebook 08)
 
@@ -166,6 +167,11 @@ def load():
         for col, field in FIELDS.items():
             ss[f"in_{field}_{int(line['Paddock'])}"] = number(line[col], 1 if field == "ph" else 0) if col in LIMITS else line[col]
 
+def show_entered():
+    """The chart moves to the paddock that is being entered, unless all paddocks are shown."""
+    if ss.get(f"one_{farm}") != ALL:
+        ss[f"one_{farm}"] = ss[f"in_entry_{farm}"]
+
 for p in paddocks:
     if f"in_total_{p}" not in ss:
         reset(p)
@@ -179,9 +185,9 @@ b.button("Clear all", on_click=clear, width="stretch", help="Empties all paddock
 if visible:
     if ss.get(f"in_entry_{farm}") not in visible:
         ss[f"in_entry_{farm}"] = visible[0]
-    p   = side.selectbox("Paddock to enter", visible, key=f"in_entry_{farm}")
+    p   = side.selectbox("Paddock to enter", visible, key=f"in_entry_{farm}", on_change=show_entered)
     box = side.container(border=True)
-    kg  = lambda place, name, label: place.number_input(label, 0, 30000, None, 100, placeholder="kg", key=f"in_{DM[name]}_{p}")
+    kg  = lambda place, name, label: place.number_input(label, 0, 30000, None, 100, placeholder="kg", key=f"in_{DM[name]}_{p}", on_change=show_entered)
     box.markdown("**DM of the whole season, kg DM/ha**")
     kg(box, "Total DM", "Total DM (or leave empty and fill in the parts)")
     a, b = box.columns(2)
@@ -239,7 +245,7 @@ for p in paddocks:
     status, level = check(g, year)
     growth[p] = g
     rows.append({"Paddock": p, "Variety": ss[f"in_variety_{p}"], "Status": status,
-                 "Low next year": f"{low_next(g, year)[2]}%" if low_next(g, year) else "-",
+                 f"Low next year ({year + 1})": f"{low_next(g, year)[2]}%" if low_next(g, year) else "-",
                  f"Total DM {year}": typed.get(p) if entered else now.loc[p, "Total_DM_S"],
                  "% of farm's mean": g.get(year), "Earlier level %": level,
                  "Similar paddocks declined": "-" if status in ("Decline", "No comparison") else similar(g, sown[p], ss[f"in_variety_{p}"], ss[f"in_drainage_{p}"])})
@@ -266,7 +272,7 @@ m[0].metric(f"Farm's mean {year}", "-" if pd.isna(mean) else f"{mean:,.0f} kg")
 for box, status in zip(m[1:], ["No decline", "Watch", "Decline"]):
     box.metric(status, **share((table["Status"] == status).sum()))
 higher = [p for p in visible if low_next(growth[p], year) and low_next(growth[p], year)[2] > AVERAGE]
-m[4].metric("May be low next year", **share(len(higher)), help=f"Paddocks with a higher chance than average ({AVERAGE}%) of being in the farm's bottom 25% next year")
+m[4].metric(f"May be low in {year + 1}", **share(len(higher)), help=f"Paddocks with a higher chance than average ({AVERAGE}%) of being in the farm's bottom 25% in {year + 1}")
 
 # table with tick boxes
 st.caption("Tick the paddocks you want to ask the chatbot about.")
@@ -318,10 +324,11 @@ if st.button(f"Ask the chatbot about {len(ticked)} paddock{'' if len(ticked) == 
 # =============================================================================
 # CHARTS
 # =============================================================================
-ALL  = "All paddocks"
 a, b = st.columns([1, 2], vertical_alignment="bottom")
 need = [i for i, s in enumerate(table["Status"], 1) if s in ("Decline", "Watch")]
-one  = a.selectbox("Show paddock", [ALL] + visible, index=need[0] if need else 1, key=f"one_{farm}")
+if ss.get(f"one_{farm}") not in [ALL] + visible:
+    ss[f"one_{farm}"] = visible[need[0] - 1] if need else visible[0]
+one  = a.selectbox("Show paddock", [ALL] + visible, key=f"one_{farm}")
 view = b.segmented_control("Chart", ["Against the farm", "Growth in kg", "Seasonal growth", "Next year"], default="Against the farm") or "Against the farm"
 
 def explain(p):
@@ -366,6 +373,8 @@ def chart(p, small):
             rec = pd.concat([rec, new], ignore_index=True)
         fig = plots.seasonal_growth(rec, list(range(df["YEAR"].min(), int(rec["YEAR"].max()) + 1 if rec["YEAR"].max() == SEASON else SEASON)), 280 if small else 400)
         st.plotly_chart(fig, width="stretch", key=f"season_{p}", config={"displayModeBar": False})
+        if p in typed and seasons == [None] * 3 and not small:
+            st.info(f"{SEASON} is not in this chart: it needs the spring, mid-season or autumn DM of paddock {p}.")
     elif view == "Growth in kg":
         d = rec[["YEAR", "Grazing_Total", "Silage_Total"]].set_axis(["Year", "Grazed DM", "Silage"], axis=1)
         if p in typed:
@@ -379,9 +388,9 @@ def chart(p, small):
         if now_last is None:
             st.info(f"No comparison with the farm in {year}.")
         elif small:
-            st.metric("Low next year", f"{now_last[2]}%")
+            st.metric(f"Low next year ({year + 1})", f"{now_last[2]}%")
         else:
-            st.write(f"**{len(higher)} of the {len(table)}** paddocks shown have a higher chance than average ({AVERAGE}%) of being in the farm's bottom 25% next year"
+            st.write(f"**{len(higher)} of the {len(table)}** paddocks shown have a higher chance than average ({AVERAGE}%) of being in the farm's bottom 25% in {year + 1}"
                      + (f": **{', '.join(map(str, higher))}**." if higher else ".") + f" For paddock {p} the chance is **{now_last[2]}%**.")
             st.plotly_chart(plots.low_next_tree(now_last[0], now_last[1], LOW_NEXT), width="stretch", config={"displayModeBar": False})
     elif growth[p].empty:
