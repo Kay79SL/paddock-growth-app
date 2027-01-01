@@ -3,7 +3,7 @@
 # Start on the PC: double-click start_app.bat, or in a terminal in this folder:
 #                  python -m streamlit run paddock_growth_app.py
 # common.py = settings and data, graph.py = articles graph, plots.py = all charts, pages = chatbot and map.
-# The farms come from the private repo, or are invented when it is not connected. The app only reads the data, it saves nothing.
+# The farms come from the private repo, or are invented when it is not connected. The app only reads the data. What the farmer types is saved only as a download.
 # =============================================================================
 import math
 
@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 
 import plots
-from common import MIN_PADDOCKS, keep_values, load_data, load_study
+from common import MIN_PADDOCKS, SEASON_COLS, keep_values, load_data, load_study
 
 FIRST_FARM = "F040"
 DRAINAGE   = ["Well drained", "Moderately drained", "Poorly drained", "Unknown"]
@@ -20,7 +20,7 @@ MIN_AGE    = 2          # swards are compared from age 2 (notebook 08)
 LOW        = 0.90       # low = 10% or more below the earlier level (notebook 08)
 
 st.set_page_config(page_title="Paddock growth check", layout="wide", initial_sidebar_state=370)
-st.markdown("<style>.stMainBlockContainer{padding-top:2.5rem} [data-testid^=stNumberInputStep]{display:none}</style>", unsafe_allow_html=True)
+st.markdown("<style>.stMainBlockContainer{padding-top:2.5rem} [data-testid^=stNumberInputStep], [data-testid=stNumberInputClearButton]{display:none} @media(min-width:768px){section[data-testid=stSidebar][data-collapsed=false]{min-width:370px}}</style>", unsafe_allow_html=True)
 keep_values()
 ss, side = st.session_state, st.sidebar
 df     = load_data()
@@ -32,7 +32,7 @@ SEASON = int(df["YEAR"].max()) + 1                                     # the sea
 # LOW NEXT YEAR (decision tree)
 # =============================================================================
 # in 100 paddocks, how many were in the farm's bottom 25% the next year: last year up to 100%, above 100%, not known
-LOW_NEXT = {"up to 85": (57, 40, 55), "85 to 100": (39, 28, 36), "above 100": (29, 16, 18)}
+LOW_NEXT = {"up to 85": (56, 40, 55), "85 to 100": (39, 28, 36), "above 100": (29, 16, 18)}
 AVERAGE  = 29
 
 def low_next(g, year):
@@ -98,47 +98,131 @@ visible = [p for p in paddocks if (not pick_paddock or p in pick_paddock)
 # =============================================================================
 # LEFT PANEL: DATA ENTRY
 # =============================================================================
+DM     = {"Total DM": "total", "Grazed DM": "grazed", "Silage": "silage", "Spring DM": "spring", "Mid-season DM": "mid", "Autumn DM": "autumn"}
+SOIL   = {"Soil pH": "ph", "P index": "pindex", "K index": "kindex"}
+LIMITS = {name: (0, 30000) for name in DM} | {"Soil pH": (3.0, 10.0), "P index": (1, 4), "K index": (1, 4), "Year sown": (1950, SEASON)}
+FIELDS = DM | SOIL | {"Variety": "variety", "Year sown": "sown", "Drainage": "drainage"}      # column in the saved file: name of the field
+varieties = sorted(df["VARIETY"].unique())
+value  = lambda field, p: ss[f"in_{field}_{p}"]
+number = lambda x, digits=0: None if pd.isna(x) else round(float(x), digits) if digits else int(x)
+
+def reset(p):
+    """Empty DM. Soil test, variety, year sown and drainage from the records."""
+    rec = now.loc[p]
+    for field in DM.values():
+        ss[f"in_{field}_{p}"] = None
+    ss[f"in_ph_{p}"], ss[f"in_pindex_{p}"], ss[f"in_kindex_{p}"] = number(rec["SOILPH"], 1), number(rec["P_INDEX"]), number(rec["K_INDEX"])
+    ss[f"in_variety_{p}"], ss[f"in_sown_{p}"], ss[f"in_drainage_{p}"] = rec["VARIETY"], number(rec["YEAR_SOW"]), rec["DRAINAGE"]
+
 def clear():
-    """Empty DM, and variety, year sown and drainage from the records."""
     for p in paddocks:
-        sown = now.loc[p, "YEAR_SOW"]
-        ss[f"in_grazed_{p}"] = ss[f"in_silage_{p}"] = None
-        ss[f"in_variety_{p}"], ss[f"in_drainage_{p}"] = now.loc[p, "VARIETY"], now.loc[p, "DRAINAGE"]
-        ss[f"in_sown_{p}"] = None if pd.isna(sown) else int(sown)
+        reset(p)
 
 def example():
     """Last year's DM times a random number, to try the app."""
     for p in paddocks:
         f = np.random.default_rng(p).uniform(0.78, 1.12)
-        ss[f"in_grazed_{p}"] = int(round(now.loc[p, "Grazing_Total"] * f, -2))
-        ss[f"in_silage_{p}"] = int(round(now.loc[p, "Silage_Total"] * f, -2))
+        for field, col in zip(["grazed", "silage", "spring", "mid", "autumn"], ["Grazing_Total", "Silage_Total"] + SEASON_COLS):
+            ss[f"in_{field}_{p}"] = int(round(now.loc[p, col] * f, -2))
+        ss[f"in_total_{p}"] = None
 
-if f"in_grazed_{paddocks[0]}" not in ss:
-    clear()
+def total_dm(p):
+    """Total DM if it was typed in, otherwise grazed DM + silage, otherwise the three seasons together."""
+    if value("total", p) is not None:
+        return value("total", p)
+    if value("grazed", p) is not None:
+        return value("grazed", p) + (value("silage", p) or 0)
+    seasons = [value(x, p) for x in ("spring", "mid", "autumn")]
+    return None if None in seasons else sum(seasons)
+
+def saved_file():
+    """All fields of this farm, one line per paddock."""
+    lines = [{"Farm": farm, "Season": SEASON, "Paddock": p} | {name: value(field, p) for name, field in FIELDS.items()} for p in paddocks]
+    return pd.DataFrame(lines).to_csv(index=False).encode("utf-8-sig")
+
+def load():
+    """Puts a saved file back into the fields. Nothing changes when something in the file is not right."""
+    if ss["load_file"] is None:
+        return
+    try:
+        t = pd.read_csv(ss["load_file"])
+        assert {"Farm", "Season", "Paddock", *FIELDS} <= set(t.columns) and len(t), "This is not a file saved by this app."
+        assert (t["Season"] == SEASON).all(), f"This file is for another season. The app now takes {SEASON}."
+        name  = t["Farm"].iloc[0]
+        known = set(df.loc[(df["Farm_number"] == name) & (df["YEAR"] == df.loc[df["Farm_number"] == name, "YEAR"].max()), "PADDOCK"])
+        assert (t["Farm"] == name).all() and set(t["Paddock"]) <= known, "The farm or a paddock in this file is not in the records."
+        for col, (low, high) in LIMITS.items():
+            t[col] = pd.to_numeric(t[col])
+            assert t[col].dropna().between(low, high).all(), f"{col} must be between {low} and {high}."
+        assert t["Variety"].isin(varieties).all() and t["Drainage"].isin(DRAINAGE).all(), "A variety or drainage class in this file is not in the app's list."
+    except AssertionError as problem:
+        ss["load_note"] = str(problem)
+        return
+    except (ValueError, TypeError):                                     # not a csv file, or text where a number should be
+        ss["load_note"] = "This file can't be read. Choose a file saved by this app."
+        return
+    ss["in_region"], ss["in_farm"], ss["load_note"] = "All regions", name, f"Loaded farm {name}."
+    for _, line in t.iterrows():
+        for col, field in FIELDS.items():
+            ss[f"in_{field}_{int(line['Paddock'])}"] = number(line[col], 1 if field == "ph" else 0) if col in LIMITS else line[col]
+
+for p in paddocks:
+    if f"in_total_{p}" not in ss:
+        reset(p)
 
 side.header(f"Enter the {SEASON} season")
-side.caption(f"DM of the whole season in kg DM/ha, for at least {MIN_PADDOCKS} paddocks.")
+side.caption(f"Choose a paddock, fill it in, then choose the next one. The comparison needs at least {MIN_PADDOCKS} paddocks.")
 a, b = side.columns(2)
-a.button("Fill in example", on_click=example, width="stretch", help="Made-up numbers, to try the app")
-b.button("Clear", on_click=clear, width="stretch")
+a.button("Fill in example", on_click=example, width="stretch", help="Made-up numbers for all paddocks, to try the app")
+b.button("Clear all", on_click=clear, width="stretch", help="Empties all paddocks of this farm")
 
-varieties = sorted(df["VARIETY"].unique())
-for p in visible:
+if visible:
+    if ss.get(f"in_entry_{farm}") not in visible:
+        ss[f"in_entry_{farm}"] = visible[0]
+    p   = side.selectbox("Paddock to enter", visible, key=f"in_entry_{farm}")
     box = side.container(border=True)
-    box.markdown(f"**Paddock {p}**")
+    kg  = lambda place, name, label: place.number_input(label, 0, 30000, None, 100, placeholder="kg", key=f"in_{DM[name]}_{p}")
+    box.markdown("**DM of the whole season, kg DM/ha**")
+    kg(box, "Total DM", "Total DM (or leave empty and fill in the parts)")
     a, b = box.columns(2)
-    a.number_input("Grazed DM", 0, 30000, None, 100, placeholder="kg", key=f"in_grazed_{p}")
-    b.number_input("Silage", 0, 30000, None, 100, placeholder="kg", key=f"in_silage_{p}")
-    with box.expander("Variety, sown, drainage"):
-        st.selectbox("Variety", varieties, key=f"in_variety_{p}")
-        st.number_input("Year sown", 1950, SEASON, None, 1, placeholder="year", key=f"in_sown_{p}")
-        st.selectbox("Drainage", DRAINAGE, key=f"in_drainage_{p}")
+    kg(a, "Grazed DM", "Grazed DM")
+    kg(b, "Silage", "Silage")
+    a, b, c = box.columns(3)
+    kg(a, "Spring DM", "Spring")
+    kg(b, "Mid-season DM", "Mid-season")
+    kg(c, "Autumn DM", "Autumn")
+    parts = (value("grazed", p) or 0) + (value("silage", p) or 0)
+    if value("total", p) is not None and value("grazed", p) is not None and abs(value("total", p) - parts) > 100:
+        box.warning(f"Grazed DM and silage add up to {parts:,} kg, not {value('total', p):,}. The app uses the total.")
+    elif total_dm(p) is not None:
+        box.caption(f"Total DM used: **{total_dm(p):,} kg**")
+    elif value("silage", p) is not None:
+        box.caption("Enter grazed DM too (0 if the paddock was not grazed).")
+    box.markdown("**Soil test**")
+    a, b, c = box.columns(3)
+    a.number_input("pH", 3.0, 10.0, None, 0.1, "%.1f", placeholder="pH", key=f"in_ph_{p}")
+    b.number_input("P index", 1, 4, None, 1, placeholder="1-4", key=f"in_pindex_{p}")
+    c.number_input("K index", 1, 4, None, 1, placeholder="1-4", key=f"in_kindex_{p}")
+    box.markdown("**Paddock**")
+    box.selectbox("Variety", varieties, key=f"in_variety_{p}")
+    a, b = box.columns([2, 3])
+    a.number_input("Year sown", 1950, SEASON, None, 1, placeholder="year", key=f"in_sown_{p}")
+    b.selectbox("Drainage", DRAINAGE, key=f"in_drainage_{p}")
+
+side.caption(f"Paddocks with DM entered: **{sum(total_dm(p) is not None for p in paddocks)} of {len(paddocks)}**")
+a, b = side.columns(2)
+a.download_button("Save", saved_file(), f"paddocks_{farm}_{SEASON}.csv", "text/csv", on_click="ignore", width="stretch", icon=":material/download:",
+                  help="Downloads what you entered for this farm to your own computer")
+with b.popover("Load", width="stretch", icon=":material/upload:"):
+    st.file_uploader("Choose a file you saved before", "csv", key="load_file", on_change=load)
+if ss.get("load_note"):
+    side.info(ss.pop("load_note"))
 
 # =============================================================================
 # RESULTS
 # =============================================================================
-sown  = {p: ss[f"in_sown_{p}"] for p in paddocks}
-typed = {p: ss[f"in_grazed_{p}"] + (ss[f"in_silage_{p}"] or 0) for p in paddocks if ss[f"in_grazed_{p}"] is not None}
+sown  = {p: value("sown", p) for p in paddocks}
+typed = {p: total_dm(p) for p in paddocks if total_dm(p) is not None}
 in_mean = [dm for p, dm in typed.items() if (sown[p] or 0) < SEASON]   # paddocks sown this season are not in the farm's mean
 entered = len(in_mean) >= MIN_PADDOCKS
 year    = SEASON if entered else last
@@ -214,16 +298,17 @@ Earlier level = mean of the earlier years on the same sowing from age 2, as % of
             text += (f". In {year} it was {g[year]:.0f}% of the farm's mean. Its earlier level was {r['Earlier level %']:.0f}%. So it is "
                      f"{abs(change):.1f}% {'below' if change < 0 else 'above'} its earlier level (compared with the rest of the farm, not in kg).")
         text += (f"\nVariety: {r['Variety']}. Year sown: {sown[p] or 'not known'}. Sward age in {year}: {year - sown[p] if sown[p] else 'not known'}. "
-                 f"Drainage: {ss[f'in_drainage_{p}']}.\nSoil pH {n['SOILPH']:.1f}, P index {n['P_INDEX']:.0f}, K index {n['K_INDEX']:.0f}. "
-                 f"Sown in {sown[p] or 'not known'}: {n['SOWING_TYPE']}, {n['SOWING_RATE']:.1f} kg/ha.\n").replace("nan", "not known")
+                 f"Drainage: {ss[f'in_drainage_{p}']}.\nSoil pH {value('ph', p)}, P index {value('pindex', p)}, K index {value('kindex', p)}. "
+                 f"Sown in {sown[p] or 'not known'}: {n['SOWING_TYPE']}, {n['SOWING_RATE']:.1f} kg/ha.\n").replace("nan", "not known").replace("None", "not known")
         h = records[records["PADDOCK"] == p]
         history = pd.DataFrame({"Year": h["YEAR"], "Total DM": h["Total_DM_S"], "Grazed DM": h["Grazing_Total"], "Silage": h["Silage_Total"],
                                 "% of farm's mean": h["YEAR"].map(g), "Spring water balance (mm)": h["W_spring_water_balance_mm"], "Year sown": h["YEAR_SOW"]})
         if p in typed:
-            history.loc[len(df)] = [SEASON, typed[p], ss[f"in_grazed_{p}"], ss[f"in_silage_{p}"] or 0, g.get(SEASON), None, sown[p]]
+            history.loc[len(df)] = [SEASON, typed[p], value("grazed", p), value("silage", p), g.get(SEASON), None, sown[p]]
+            text += "".join(f"{name} in {SEASON}: {value(field, p)} kg DM/ha.\n" for name, field in DM.items() if field in ("spring", "mid", "autumn") and value(field, p) is not None)
         text += history.astype(float).round().astype("Int64").to_csv(index=False, sep="|", na_rep="not known", lineterminator="\n")
     details = [{"variety": results.loc[p, "Variety"], "status": results.loc[p, "Status"], "age": year - sown[p] if sown[p] else None,
-                "drainage": ss[f"in_drainage_{p}"], "ph": now.loc[p, "SOILPH"], "p": now.loc[p, "P_INDEX"], "k": now.loc[p, "K_INDEX"]} for p in ticked]
+                "drainage": ss[f"in_drainage_{p}"], "ph": value("ph", p) or np.nan, "p": value("pindex", p) or np.nan, "k": value("kindex", p) or np.nan} for p in ticked]
     return {"farm": farm, "codes": codes, "text": text, "details": details}
 
 if st.button(f"Ask the chatbot about {len(ticked)} paddock{'' if len(ticked) == 1 else 's'}" if ticked else "Ask the chatbot", type="primary", disabled=not ticked):
@@ -265,22 +350,29 @@ def why_missing(p):
     if not entered:
         return f"you entered {len(in_mean)} paddocks and the farm's mean needs at least {MIN_PADDOCKS}. Enter {MIN_PADDOCKS - len(in_mean)} more in the left panel."
     if p not in typed:
-        return "this paddock has no Grazed DM in the left panel."
+        return "this paddock has no DM in the left panel."
     if sown[p] is None:
-        return "the year sown is missing. Enter it in the left panel, under \"Variety, sown, drainage\"."
+        return "the year sown is missing. Enter it in the left panel."
     return f"the sward is younger than {MIN_AGE} years. Paddocks are compared from age {MIN_AGE}."
 
 def chart(p, small):
     """The chosen chart for one paddock."""
     rec, level = records[records["PADDOCK"] == p], results.loc[p, "Earlier level %"]
     height = 220 if small else 330
-    if view == "Seasonal growth":                                      # recorded years only: the new season is typed in as a whole
-        fig = plots.seasonal_growth(rec, list(range(df["YEAR"].min(), SEASON)), 280 if small else 400)
+    if view == "Seasonal growth":
+        seasons = [value(x, p) for x in ("spring", "mid", "autumn")]
+        if any(x is not None for x in seasons):                        # the new season, when its spring, mid-season or autumn DM was typed in
+            new = pd.DataFrame([[SEASON, sown[p]] + seasons], columns=["YEAR", "YEAR_SOW"] + SEASON_COLS).astype(float)
+            rec = pd.concat([rec, new], ignore_index=True)
+        fig = plots.seasonal_growth(rec, list(range(df["YEAR"].min(), int(rec["YEAR"].max()) + 1 if rec["YEAR"].max() == SEASON else SEASON)), 280 if small else 400)
         st.plotly_chart(fig, width="stretch", key=f"season_{p}", config={"displayModeBar": False})
     elif view == "Growth in kg":
         d = rec[["YEAR", "Grazing_Total", "Silage_Total"]].set_axis(["Year", "Grazed DM", "Silage"], axis=1)
         if p in typed:
-            d.loc[len(df)] = [SEASON, ss[f"in_grazed_{p}"], ss[f"in_silage_{p}"] or 0]
+            d.loc[len(df)] = [SEASON, value("grazed", p), value("silage", p)]
+            if value("grazed", p) is None:                             # only the total is known
+                d["Not split"] = (d["Year"] == SEASON) * typed[p]
+                d.loc[len(df), ["Grazed DM", "Silage"]] = 0
         st.altair_chart(plots.growth_in_kg(d.astype({"Year": int}), height), width="stretch")
     elif view == "Next year":
         now_last = low_next(growth[p], year)
@@ -337,7 +429,7 @@ with st.expander("How it works"):
 - **Similar paddocks declined:** from 2,788 paddock-years on 79 farms, grouped by earlier level, recent changes, sward age, drainage and variety. The average is 8%. It is a rough guide, not a forecast for this paddock.
 - **Low next year:** the chance of being in the farm's bottom 25% next year. A decision tree with two questions, this year's and last year's % of the farm's mean, from 5,505 paddock-years on 93 farms (from age 2). The average is {AVERAGE}%, and "higher chance" means above it. For farms with fewer than 8 paddocks the real numbers were a little higher (33 to 36%). It is a rough guide, not a forecast.
 - **Dry, normal and wet summers:** the farm's mean total DM in its own recorded years, by mid-season weather (11 April to 6 August). It is not a prediction.
-- Soil pH, P, K and weather are not asked for, because they had no clear link with decline.
+- **What changes the result:** total DM, year sown, variety and drainage. Soil pH, P and K index had no clear link with decline, so they go to the chatbot only. Spring, mid-season and autumn DM are for the seasonal chart, and are added up when no other DM is entered.
 - **Chatbot:** the data of the ticked paddocks and the matching article summaries go to Claude (Anthropic). It never gets the farm or paddock IDs.
-- Nothing you type is saved. It is gone when the app is closed or the page is reloaded.
+- **Save and load:** the app keeps nothing you type. It is gone when the app is closed or the page is reloaded. "Save" downloads a file to your own computer, and "Load" opens it next time.
 """)

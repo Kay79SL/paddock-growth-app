@@ -96,12 +96,13 @@ def against_farm(g, level, status, height=330):
     return alt.layer(*layers).properties(height=height)
 
 def growth_in_kg(d, height=330):
-    """New for the app: grazed DM and silage by year. d has the columns Year, Grazed DM, Silage."""
+    """New for the app: grazed DM and silage by year. d has the columns Year, Grazed DM, Silage (and Not split, when only the total is known)."""
+    parts = list(d.columns[1:])
     d = d.melt("Year", var_name="Part", value_name="kg DM/ha")
     d["Order"] = (d["Part"] == "Silage").astype(int)
     return alt.Chart(d).mark_bar().encode(
         x=alt.X("Year:O", title=None, axis=alt.Axis(labelAngle=0, labelOverlap=True)), y=alt.Y("kg DM/ha:Q", title="Total DM, kg DM/ha"), order="Order:Q",
-        color=alt.Color("Part:N", scale=alt.Scale(domain=["Grazed DM", "Silage"], range=[TEAL, SAND]), legend=alt.Legend(orient="top", title=None)),
+        color=alt.Color("Part:N", scale=alt.Scale(domain=parts, range=[TEAL, SAND, LIGHT_TEAL][:len(parts)]), legend=alt.Legend(orient="top", title=None)),
         tooltip=["Year:O", "Part:N", alt.Tooltip("kg DM/ha:Q", format=",.0f")]).properties(height=height)
 
 def seasonal_growth(rec, years, height=400):
