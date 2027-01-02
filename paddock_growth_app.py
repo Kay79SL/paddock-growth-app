@@ -234,12 +234,13 @@ entered = len(in_mean) >= MIN_PADDOCKS
 year    = SEASON if entered else last
 mean    = np.mean(in_mean) if entered else now["FARM_MEAN"].max()
 
-growth, rows = {}, []
+growth, own, rows = {}, {}, []                                         # own = the paddock's earlier years in kg
 for p in paddocks:
     rec = records[records["PADDOCK"] == p]
     if pd.notna(now.loc[p, "YEAR_SOW"]):
         rec = rec[rec["YEAR_SOW"] == now.loc[p, "YEAR_SOW"]]           # the last sowing only
-    g   = rec[rec["YEAR"] - (sown[p] or SEASON) >= MIN_AGE].set_index("YEAR")["PCT"].dropna()
+    rec = rec[rec["YEAR"] - (sown[p] or SEASON) >= MIN_AGE].set_index("YEAR")
+    g, own[p] = rec["PCT"].dropna(), rec["Total_DM_S"].dropna()
     if entered and p in typed and SEASON - (sown[p] or SEASON) >= MIN_AGE:
         g.loc[SEASON] = 100 * typed[p] / mean
     status, level = check(g, year)
@@ -250,6 +251,8 @@ for p in paddocks:
                  "% of farm's mean": g.get(year), "Earlier level %": level,
                  "Similar paddocks declined": "-" if status in ("Decline", "No comparison") else similar(g, sown[p], ss[f"in_variety_{p}"], ss[f"in_drainage_{p}"])})
 results = pd.DataFrame(rows).set_index("Paddock").astype({f"Total DM {year}": float, "% of farm's mean": float, "Earlier level %": float})
+if typed and not entered:                                              # the typed DM is in the table from the first paddock
+    results.insert(4, f"Total DM {SEASON}", results.index.map(typed).astype(float))
 
 st.title("Paddock growth check")
 if DEMO:
@@ -257,8 +260,8 @@ if DEMO:
 if entered:
     st.markdown(f"Farm **{farm}**, season **{SEASON}**, with the numbers you entered.")
 elif in_mean:
-    st.info(f"{len(in_mean)} of {MIN_PADDOCKS} paddocks entered. The farm's mean needs at least {MIN_PADDOCKS} paddocks "
-            f"sown before {SEASON}. Until then the results show {last}.")
+    st.info(f"{SEASON} DM is entered for {len(in_mean)} of this farm's {len(paddocks)} paddocks. The status needs at least {MIN_PADDOCKS} paddocks "
+            f"sown before {SEASON}. Until then it is from {last}.")
 else:
     st.markdown(f"Farm **{farm}**, season **{last}**, from the records. Enter {SEASON} in the left panel to update it.")
 if not visible:
@@ -280,7 +283,7 @@ tick_all = st.checkbox("Select all paddocks", key=f"in_all_{farm}")
 show = table.reset_index().astype({"Paddock": str})
 show.insert(0, "Select", tick_all)
 style = show.style.map(lambda s: f"color: {plots.STATUS_COLOURS[s]}; font-weight: 600", subset=["Status"]).format(
-    {f"Total DM {year}": "{:,.0f}", "% of farm's mean": "{:.0f}", "Earlier level %": "{:.0f}"}, na_rep="-")
+    {f"Total DM {y}": "{:,.0f}" for y in (last, SEASON) if f"Total DM {y}" in show} | {"% of farm's mean": "{:.0f}", "Earlier level %": "{:.0f}"}, na_rep="-")
 edited = st.data_editor(style, hide_index=True, width="stretch", height=min(38 + 35 * len(show), 400),
                         disabled=list(show.columns[1:]), key=f"ticks_{farm}_{tick_all}_{visible}")
 ticked = [p for p, on in zip(visible, edited["Select"]) if on]
@@ -348,6 +351,32 @@ def explain(p):
         return text + " If the next season is also low, it becomes a decline."
     return text + (" A fall counts as low from 10%." if change < 0 else "")
 
+def against(dm, mean):
+    """The difference between a DM and a mean, in words."""
+    return f"{abs(100 * (dm / mean - 1)):.1f}% {'below' if dm < mean else 'above'}"
+
+def typed_season(p):
+    """The typed DM of a paddock against its own earlier years. It needs no other paddocks."""
+    if p not in typed:
+        return ""
+    text = f"**{SEASON}, this paddock only:** {typed[p]:,.0f} kg DM/ha"
+    if len(own[p]) < 2:
+        return text + ". It has fewer than two earlier years to compare with."
+    return (text + f", {against(typed[p], own[p].mean())} its own mean of {own[p].mean():,.0f} kg ({len(own[p])} earlier years). "
+            "In kg, a dry or wet year also changes this, so it gives no status.")
+
+def same_variety(p):
+    """The paddock against the other paddocks of the same variety on this farm, in the same year."""
+    name, others = ss[f"in_variety_{p}"], []
+    if name == "Unknown":
+        return "**Same variety:** the variety of this paddock is not known."
+    for y, dm in ((SEASON, typed), (last, now["Total_DM_S"].dropna().to_dict())):       # the typed season first, then the last year
+        others = [dm[q] for q in dm if q != p and ss[f"in_variety_{q}"] == name and (sown[q] or y) < y]
+        if others and p in dm and (sown[p] or y) < y:
+            return (f"**Same variety ({name}), {y}:** {dm[p]:,.0f} kg, {against(dm[p], np.mean(others))} the mean of its other "
+                    f"paddocks on this farm ({np.mean(others):,.0f} kg, {len(others)} paddock{'' if len(others) == 1 else 's'}).")
+    return f"**Same variety ({name}):** no other paddock on this farm to compare with."
+
 def why_missing(p):
     """Why the typed season is not in the chart against the farm (empty text = it is there, or nothing was typed)."""
     if not typed or SEASON in growth[p].index:
@@ -355,7 +384,8 @@ def why_missing(p):
     if len(paddocks) < MIN_PADDOCKS:
         return f"this farm has only {len(paddocks)} paddocks in the records, and the farm's mean needs at least {MIN_PADDOCKS}."
     if not entered:
-        return f"you entered {len(in_mean)} paddocks and the farm's mean needs at least {MIN_PADDOCKS}. Enter {MIN_PADDOCKS - len(in_mean)} more in the left panel."
+        return (f"{SEASON} DM is entered for {len(in_mean)} of this farm's {len(paddocks)} paddocks, and at least {MIN_PADDOCKS} are needed "
+                f"to work out the farm's mean. Enter {MIN_PADDOCKS - len(in_mean)} more in the left panel.")
     if p not in typed:
         return "this paddock has no DM in the left panel."
     if sown[p] is None:
@@ -411,6 +441,8 @@ if one == ALL:
 else:
     st.subheader(label(one))
     st.write(explain(one))
+    for text in (typed_season(one), same_variety(one)):
+        st.markdown(text)
     if view == "Against the farm" and why_missing(one):
         st.warning(f"{SEASON} is not in this chart yet: {why_missing(one)}")
     chart(one, small=False)
@@ -435,6 +467,8 @@ with st.expander("How it works"):
 - **Earlier level:** the mean of the earlier years on the same sowing, from age 2.
 - **Watch:** at least 10% below the earlier level in the last year. One low year is not a decline yet.
 - **Decline:** at least 10% below the earlier level two years in a row. This is the rule in notebook 08, which also leaves out paddocks with a missing year just before the two low years. The app shows them.
+- **This paddock only:** the DM you typed against the paddock's own earlier years in kg, from age 2. It shows from the first paddock you enter.
+- **Same variety:** the other paddocks of the same variety on this farm in the same year, without the sowing year. Most farms have too few of them for a decline status.
 - **Similar paddocks declined:** from 2,788 paddock-years on 79 farms, grouped by earlier level, recent changes, sward age, drainage and variety. The average is 8%. It is a rough guide, not a forecast for this paddock.
 - **Low next year:** the chance of being in the farm's bottom 25% next year. A decision tree with two questions, this year's and last year's % of the farm's mean, from 5,505 paddock-years on 93 farms (from age 2). The average is {AVERAGE}%, and "higher chance" means above it. For farms with fewer than 8 paddocks the real numbers were a little higher (33 to 36%). It is a rough guide, not a forecast.
 - **Dry, normal and wet summers:** the farm's mean total DM in its own recorded years, by mid-season weather (11 April to 6 August). It is not a prediction.
